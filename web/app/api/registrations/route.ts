@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth/session";
 import * as registrationAdminService from "@/modules/registration-admin/service";
 import * as registrationIntakeService from "@/modules/registration-intake/service";
-import { ListRegistrationsQuerySchema } from "@/modules/registration-admin/dto";
+import { parseListRegistrationsQuery } from "@/modules/registration-admin/dto";
 import {
   ManualRegistrationRequestSchema,
   type CreateManualRegistrationInput,
@@ -19,17 +19,7 @@ export async function GET(request: Request) {
 
   const searchParams = new URL(request.url).searchParams;
 
-  const parsed = ListRegistrationsQuerySchema.safeParse({
-    search: searchParams.get("search") ?? undefined,
-    statuses: searchParams.getAll("status"),
-    academic_year: searchParams.get("academic_year") ?? undefined,
-    program: searchParams.get("program") ?? undefined,
-    registration_type: searchParams.get("registration_type") ?? undefined,
-    scope: searchParams.get("scope") ?? undefined,
-    sort: searchParams.get("sort") ?? undefined,
-    limit: searchParams.get("limit") ?? undefined,
-    offset: searchParams.get("offset") ?? undefined,
-  });
+  const parsed = parseListRegistrationsQuery(searchParams);
 
   if (!parsed.success) {
     return NextResponse.json(

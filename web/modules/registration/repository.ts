@@ -13,10 +13,10 @@ import type {
   PpdbRegistrationStatus,
   RegistrantRegionRow,
   RegistrationFilter,
-  RegistrationSourceCounts,
   ShortRegistrationIdentity,
   UpdateRegistrationInfoInput,
   UpdateRegistrationFormInput,
+  RegistrationBreakdownCount,
 } from "./entity";
 import type { CreatePpdbRegistrationRequest, StudentForm } from "./dto";
 
@@ -431,27 +431,17 @@ export async function listRegistrantRegions(
   );
 }
 
-export async function countBySourceForAllYears(): Promise<
-  Map<string, RegistrationSourceCounts>
+export async function countBreakdownForAllYears(): Promise<
+  RegistrationBreakdownCount[]
 > {
-  const rows = await sql.unsafe<
-    { academic_year: string; online: number; offline_recorded: number }[]
-  >(
-    `SELECT
-       academic_year,
-       count(*) FILTER (WHERE source = 'online')::int AS online,
-       count(*) FILTER (WHERE source = 'offline')::int AS offline_recorded
+  const rows = await sql.unsafe<RegistrationBreakdownCount[]>(
+    `SELECT academic_year, status, program, registration_type, source,
+            count(*)::int AS count
      FROM ppdb_registrations
      WHERE academic_year IS NOT NULL
-     GROUP BY academic_year`,
+     GROUP BY academic_year, status, program, registration_type, source`,
   );
-
-  return new Map(
-    rows.map((row) => [
-      row.academic_year,
-      { online: row.online, offline_recorded: row.offline_recorded },
-    ]),
-  );
+  return rows;
 }
 
 async function insertStudentWithin(

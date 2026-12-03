@@ -33,7 +33,13 @@ import type {
   NewRefreshToken,
   SsoLink,
 } from "./entity";
-import type { LoginRequest, LoginResult, SessionUser, TokenPair } from "./dto";
+import type {
+  LoginRequest,
+  LoginResult,
+  SessionUser,
+  SsoTokenAccountResult,
+  TokenPair,
+} from "./dto";
 
 export async function issueTokenPair(user: SessionUser): Promise<TokenPair> {
   const accessToken = await signAccessToken(user);
@@ -212,6 +218,35 @@ export async function refreshSession(
     return tokens;
   } catch (error) {
     console.error("auth.refreshSession failed:", error);
+    throw error;
+  }
+}
+
+export async function findAccountBySsoToken(
+  token: string,
+): Promise<SsoTokenAccountResult> {
+  try {
+    const profileResult = await ssoClient.fetchProfileCached(token);
+    if (!profileResult.ok) {
+      const reason =
+        profileResult.reason === "invalid" ? "unauthorized" : "sso_unavailable";
+      const rejected: SsoTokenAccountResult = { ok: false, reason };
+      return rejected;
+    }
+
+    const admin = await findAccountBySsoUserId(profileResult.profile.id);
+    if (!admin || admin.status !== "active") {
+      const forbidden: SsoTokenAccountResult = {
+        ok: false,
+        reason: "forbidden",
+      };
+      return forbidden;
+    }
+
+    const allowed: SsoTokenAccountResult = { ok: true, admin };
+    return allowed;
+  } catch (error) {
+    console.error("auth.findAccountBySsoToken failed:", error);
     throw error;
   }
 }

@@ -44,3 +44,25 @@ export type AcademicYearSummaryResponse = {
   offline_pending_count: number;
   total: number;
 };
+
+export type SummaryBreakdownItem = {
+  kode: string;
+  label: string;
+  jumlah: number;
+};
+
+export type YearRegistrationSummary = {
+  academic_year: string;
+  total: number;
+  offline_not_entered: number;
+  by_status: SummaryBreakdownItem[];
+  by_program: SummaryBreakdownItem[];
+  by_type: SummaryBreakdownItem[];
+  by_source: SummaryBreakdownItem[];
+};
+
+export type RegistrationSummaryResponse = {
+  academic_years: YearRegistrationSummary[];
+  pending_follow_up: number;
+  updated_at: string;
+};

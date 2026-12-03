@@ -1,8 +1,12 @@
 import { z } from "zod";
 import type { AdminRole } from "@/modules/shared/constant/account/role";
-import type { LoginFailureReason } from "@/modules/shared/constant/account/auth";
+import type {
+  LoginFailureReason,
+  SsoTokenFailure,
+} from "@/modules/shared/constant/account/auth";
+import type { AdminSummary } from "./entity";
 
-export type { LoginFailureReason };
+export type { LoginFailureReason, SsoTokenFailure };
 
 export const LoginRequestSchema = z.object({
   identity: z
@@ -33,3 +37,6 @@ export type LoginResult =
       reason: LoginFailureReason;
       retryAfterMinutes: number | null;
     };
+
+export type SsoTokenAccountResult =
+  { ok: true; admin: AdminSummary } | { ok: false; reason: SsoTokenFailure };

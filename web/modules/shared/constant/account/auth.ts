@@ -39,3 +39,17 @@ export const ADD_ADMIN_FAILURE_STATUS: Record<AddAdminFailure, number> = {
   staff_not_found: 404,
   sso_unavailable: 503,
 };
+
+export type SsoTokenFailure = "unauthorized" | "forbidden" | "sso_unavailable";
+
+export const SSO_TOKEN_FAILURE_STATUS: Record<SsoTokenFailure, number> = {
+  unauthorized: 401,
+  forbidden: 403,
+  sso_unavailable: 503,
+};
+
+export const SSO_TOKEN_FAILURE_MESSAGE: Record<SsoTokenFailure, string> = {
+  unauthorized: "Sesi aplikasi tidak valid. Silakan masuk ulang.",
+  forbidden: "Akun belum terdaftar di PMB.",
+  sso_unavailable: "Gagal memeriksa akun. Coba lagi sebentar lagi.",
+};
