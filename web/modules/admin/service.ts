@@ -135,6 +135,7 @@ export async function addAdmin(input: AddAdminInput): Promise<AddAdminResult> {
         id: unlinked.id,
         ssoUserId: staff.id,
         fullName: staff.name,
+        email: staff.email,
       };
       await authService.linkAccountToSso(link);
       const patch: AdminPatch = {

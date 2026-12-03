@@ -5,7 +5,7 @@ export type AdminStatus = "invited" | "active" | "deactivated";
 
 export type AdminItem = {
   id: string;
-  email: string;
+  email: string | null;
   full_name: string;
   role: AdminRole;
   status: AdminStatus;

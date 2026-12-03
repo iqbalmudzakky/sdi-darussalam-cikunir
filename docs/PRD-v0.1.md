@@ -1512,7 +1512,10 @@ Desain disetujui 3 Des 2026: halaman "Akun — Login SSO" di `docs/design/sdi-da
 5. Cari akun PMB lewat `admin_users.sso_user_id`. Kalau belum ada dan `tipe` `guru`: ambil daftar
    staf, cari email orang itu, lalu sambungkan ke akun PMB lama yang emailnya sama dan
    `sso_user_id`-nya masih kosong (sekali saja; akun berstatus Diundang ikut jadi aktif).
-6. Akun tidak ada atau nonaktif → ditolak. `tipe` `guru`: nama akun diperbarui dari `nama` SSO.
+6. Akun tidak ada atau nonaktif → ditolak. Nama dan email akun disamakan dengan SSO setiap
+   login: nama dari `nama` `/saya` (admin SSO = username), email dari daftar staf. Admin SSO
+   tidak ada di daftar staf, jadi emailnya kosong. Kalau daftar staf gagal dimuat atau email itu
+   sudah dipakai akun lain, email lama dibiarkan. Kartu Akun tidak menampilkan baris email kosong.
 7. Sesi PMB dibuat seperti sekarang (token akses 8 jam + refresh token).
 
 | Jawaban SSO                                          | Pesan toast                                         |
@@ -1571,6 +1574,8 @@ Desain disetujui 3 Des 2026: halaman "Akun — Login SSO" di `docs/design/sdi-da
   saat dipilih di dialog Tambah.
 - Admin (developer): akun `super_admin` SSO, tidak ada di daftar staf. Id SSO-nya disambungkan
   sekali lewat SQL di staging dan production (seperti peran Admin pertama di 11.4).
+- Email lama yang beda dengan SSO (kepsek, Admin) ikut terganti saat orangnya login berikutnya.
+  Migrasi `20261205` membuat `admin_users.email` boleh kosong.
 
 **Uji (11.8.1).** Agent menguji lewat API staging dengan akun uji SSO staging (kepsek, guru,
 dan satu akun yang belum terdaftar di PMB). User mengecek layar masuk, toast, dan dialog Tambah.

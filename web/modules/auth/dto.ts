@@ -16,7 +16,7 @@ export type LoginRequest = z.infer<typeof LoginRequestSchema>;
 
 export type SessionUser = {
   id: string;
-  email: string;
+  email: string | null;
   role: AdminRole;
 };
 

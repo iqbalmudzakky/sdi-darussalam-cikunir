@@ -104,9 +104,10 @@ export function AdminEditCard({
   const [isConfirmingDeactivate, setIsConfirmingDeactivate] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
   const isActive = item.status === "active";
+  const accountLabel = item.full_name || item.email || "";
   const powerLabel = isActive
-    ? `Nonaktifkan ${item.email}`
-    : `Aktifkan kembali ${item.email}`;
+    ? `Nonaktifkan ${accountLabel}`
+    : `Aktifkan kembali ${accountLabel}`;
 
   async function runAction(
     action: () => Promise<ActionResult>,
@@ -168,9 +169,9 @@ export function AdminEditCard({
       <div className={cardVariants({ self: item.is_self })}>
         <div className="min-w-0">
           <h3 className="font-semibold wrap-break-word text-gray-900">
-            {item.full_name || item.email}
+            {accountLabel}
           </h3>
-          {item.full_name && (
+          {item.full_name && item.email && (
             <p className="text-xs break-all text-gray-500">{item.email}</p>
           )}
         </div>
@@ -221,7 +222,7 @@ export function AdminEditCard({
               variant="outline"
               onClick={() => setIsConfirmingDelete(true)}
               disabled={isBusy}
-              aria-label={`Hapus ${item.email}`}
+              aria-label={`Hapus ${accountLabel}`}
               className={deleteButtonClassName}
             >
               <Trash2 className="h-4 w-4" />
@@ -241,7 +242,7 @@ export function AdminEditCard({
         open={isConfirmingDeactivate}
         onOpenChange={setIsConfirmingDeactivate}
         title="Nonaktifkan akun?"
-        email={item.email}
+        email={item.email ?? accountLabel}
         confirmLabel="Nonaktifkan"
         icon={Power}
         tone="neutral"
@@ -253,7 +254,7 @@ export function AdminEditCard({
         open={isConfirmingDelete}
         onOpenChange={setIsConfirmingDelete}
         title="Hapus akun?"
-        email={item.email}
+        email={item.email ?? accountLabel}
         confirmLabel="Hapus"
         icon={Trash2}
         tone="danger"
@@ -281,7 +282,7 @@ function RoleSelect({
       disabled={disabled}
     >
       <SelectTrigger
-        aria-label={`Peran ${item.email}`}
+        aria-label={`Peran ${item.full_name || item.email}`}
         className="h-9 flex-1 font-semibold"
       >
         <span className="flex items-center gap-2">

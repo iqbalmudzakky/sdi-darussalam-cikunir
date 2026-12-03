@@ -7,7 +7,7 @@ export type AdminStatus = "invited" | "active" | "deactivated";
 
 export type AdminSummary = {
   id: string;
-  email: string;
+  email: string | null;
   full_name: string;
   role: AdminRole;
   status: AdminStatus;
@@ -25,7 +25,8 @@ export type NewAdmin = {
 export type SsoLink = {
   id: string;
   ssoUserId: number;
-  fullName: string | null;
+  fullName: string;
+  email: string | null;
 };
 
 export type AdminPatch = {

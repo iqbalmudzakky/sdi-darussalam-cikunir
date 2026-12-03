@@ -27,11 +27,10 @@ export async function verifyAccessToken(
     const { sub, email } = payload;
     const role = ADMIN_ROLES.find((item) => item === payload.role);
 
-    if (typeof sub !== "string" || typeof email !== "string" || !role) {
-      return null;
-    }
+    if (typeof sub !== "string" || !role) return null;
 
-    const user: SessionUser = { id: sub, email, role };
+    const sessionEmail = typeof email === "string" ? email : null;
+    const user: SessionUser = { id: sub, email: sessionEmail, role };
     return user;
   } catch {
     return null;

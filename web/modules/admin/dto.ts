@@ -44,7 +44,7 @@ export type UpdateAdminInput = AdminTargetInput & {
 
 export type AdminResponse = {
   id: string;
-  email: string;
+  email: string | null;
   full_name: string;
   role: AdminRole;
   status: AdminStatus;

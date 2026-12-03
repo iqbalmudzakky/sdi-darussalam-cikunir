@@ -45,12 +45,17 @@ export async function saveSsoLink(link: SsoLink): Promise<AdminSummary> {
   const rows = await sql.unsafe<AdminSummary[]>(
     `UPDATE admin_users
      SET sso_user_id = $2,
-         full_name = COALESCE($3, full_name),
+         full_name = $3,
+         email = CASE
+           WHEN EXISTS (SELECT 1 FROM admin_users other WHERE other.email = $4 AND other.id <> $1)
+           THEN email
+           ELSE $4
+         END,
          status = CASE WHEN status = 'invited' THEN 'active' ELSE status END,
          updated_at = now()
      WHERE id = $1
      RETURNING id, email, full_name, role, status, sso_user_id, created_at`,
-    [link.id, link.ssoUserId, link.fullName],
+    [link.id, link.ssoUserId, link.fullName, link.email],
   );
   return rows[0];
 }
