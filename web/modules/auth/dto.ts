@@ -1,12 +1,11 @@
 import { z } from "zod";
 import type { AdminRole } from "@/modules/shared/constant/account/role";
+import type { LoginFailureReason } from "@/modules/shared/constant/account/auth";
+
+export type { LoginFailureReason };
 
 export const LoginRequestSchema = z.object({
-  email: z
-    .string()
-    .trim()
-    .min(1, "Email wajib diisi.")
-    .email("Email tidak valid."),
+  identity: z.string().trim().min(1, "Email atau username wajib diisi."),
   password: z.string().min(1, "Password wajib diisi."),
 });
 
@@ -26,4 +25,8 @@ export type TokenPair = {
 
 export type LoginResult =
   | { ok: true; tokens: TokenPair }
-  | { ok: false; reason: "invalid_credentials" | "rate_limited" };
+  | {
+      ok: false;
+      reason: LoginFailureReason;
+      retryAfterMinutes: number | null;
+    };

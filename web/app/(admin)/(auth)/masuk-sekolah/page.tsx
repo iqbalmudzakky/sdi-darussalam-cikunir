@@ -1,38 +1,36 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { LogIn } from "lucide-react";
 import { Button } from "@/components/ui/form/button";
 import { Input } from "@/components/ui/form/input";
 import { Label } from "@/components/ui/form/label";
 import {
   AuthCard,
-  AuthError,
   AuthLoading,
   PasswordInput,
   authInputClassName,
 } from "@/components/admin/auth/AuthCard";
+import { useToast } from "@/hooks/useToast";
 import { login } from "@/lib/api/account/auth";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("");
+  const toast = useToast();
+  const [identity, setIdentity] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setError("");
     setIsLoading(true);
 
     try {
-      await login(email, password);
+      await login(identity, password);
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Gagal login.";
+      const message = err instanceof Error ? err.message : "Gagal masuk.";
       setIsLoading(false);
-      setError(message);
+      toast.error(message);
       return;
     }
 
@@ -62,14 +60,14 @@ export default function LoginPage() {
 
         <div className="w-full space-y-[18px]">
           <div className="space-y-1.5">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="identity">Email / username</Label>
             <Input
-              id="email"
-              type="email"
+              id="identity"
               required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="nama@email.com"
+              autoComplete="username"
+              value={identity}
+              onChange={(e) => setIdentity(e.target.value)}
+              placeholder="email atau username"
               className={authInputClassName}
             />
           </div>
@@ -84,17 +82,10 @@ export default function LoginPage() {
               onChange={setPassword}
               onToggleVisible={() => setIsVisible((prev) => !prev)}
             />
-            <div className="flex justify-end">
-              <Link
-                href="/forgot-password"
-                className="text-[13px] font-semibold text-brand-600 hover:underline"
-              >
-                Lupa password?
-              </Link>
-            </div>
+            <p className="text-right text-[13px] font-semibold text-gray-500">
+              Lupa password? Hubungi Kepala Sekolah
+            </p>
           </div>
-
-          {error && <AuthError message={error} />}
 
           <Button type="submit" className="h-11 w-full font-semibold">
             <LogIn className="h-4 w-4" />

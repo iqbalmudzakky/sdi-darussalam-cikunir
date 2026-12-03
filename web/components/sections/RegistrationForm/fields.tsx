@@ -18,7 +18,10 @@ import {
   PopoverContent,
 } from "@/components/ui/overlay/popover";
 import { Calendar } from "@/components/ui/form/calendar";
-import { SearchSelect } from "@/components/ui/form/search-select";
+import {
+  SearchSelect,
+  type SearchSelectOption,
+} from "@/components/ui/form/search-select";
 
 const fieldLabelVariants = cva(["mb-2 block text-sm font-medium text-ink-700"]);
 
@@ -266,7 +269,7 @@ type SearchSelectFieldProps = {
   value: string;
   onChange: (value: string) => void;
   error?: string;
-  options: { value: string; label: string }[];
+  options: SearchSelectOption[];
   disabled?: boolean;
 };
 

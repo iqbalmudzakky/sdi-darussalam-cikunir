@@ -33,6 +33,7 @@ export type SearchSelectOption = {
   label: string;
   icon?: React.ReactNode;
   triggerLabel?: string;
+  description?: string;
 };
 
 type SearchSelectProps = {
@@ -88,6 +89,11 @@ export function SearchSelect({
           {selected?.icon}
           {selected ? (selected.triggerLabel ?? selected.label) : placeholder}
         </span>
+        {selected?.description && (
+          <span className="shrink-0 text-xs text-gray-500">
+            {selected.description}
+          </span>
+        )}
         <ChevronDown className="h-4 w-4 shrink-0 text-gray-400" />
       </ComboboxPrimitive.Trigger>
 
@@ -121,7 +127,16 @@ export function SearchSelect({
                     </ComboboxPrimitive.ItemIndicator>
                   </span>
                   {option.icon}
-                  {option.label}
+                  {option.description ? (
+                    <span className="flex min-w-0 flex-col">
+                      <span className="truncate">{option.label}</span>
+                      <span className="truncate text-xs font-normal text-gray-500">
+                        {option.description}
+                      </span>
+                    </span>
+                  ) : (
+                    option.label
+                  )}
                 </ComboboxPrimitive.Item>
               )}
             </ComboboxPrimitive.List>

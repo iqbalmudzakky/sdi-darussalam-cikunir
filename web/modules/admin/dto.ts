@@ -1,34 +1,26 @@
 import { z } from "zod";
-import type { SessionUser, TokenPair } from "@/modules/auth/dto";
-import type { AdminSummary } from "@/modules/auth/entity";
-import type { AdminActionToken } from "./entity";
-import { ADMIN_ROLES, type AdminRole } from "@/modules/shared/constant/account/role";
+import type { SessionUser } from "@/modules/auth/dto";
+import {
+  ADMIN_ROLES,
+  type AdminRole,
+} from "@/modules/shared/constant/account/role";
+import type { AddAdminFailure } from "@/modules/shared/constant/account/auth";
+
+export type { AddAdminFailure };
 
 export type AdminStatus = "invited" | "active" | "deactivated";
 
-const FullNameSchema = z
-  .string()
-  .trim()
-  .min(1, "Nama wajib diisi.")
-  .max(120, "Nama maksimal 120 karakter.");
-
-export const InviteAdminRequestSchema = z.object({
-  full_name: FullNameSchema,
-  email: z
-    .string()
-    .trim()
-    .min(1, "Email wajib diisi.")
-    .email("Email tidak valid."),
+export const AddAdminRequestSchema = z.object({
+  sso_user_id: z.number("Guru/staf wajib dipilih.").int().positive(),
   role: z.enum(ADMIN_ROLES, "Peran wajib dipilih."),
 });
 
-export type InviteAdminRequest = z.infer<typeof InviteAdminRequestSchema>;
+export type AddAdminRequest = z.infer<typeof AddAdminRequestSchema>;
 
 export const UpdateAdminRequestSchema = z
   .object({
     role: z.enum(ADMIN_ROLES).optional(),
     status: z.enum(["active", "deactivated"]).optional(),
-    full_name: FullNameSchema.optional(),
   })
   .refine((data) => Object.values(data).some((value) => value !== undefined), {
     message: "Tidak ada perubahan yang dikirim.",
@@ -36,9 +28,9 @@ export const UpdateAdminRequestSchema = z
 
 export type UpdateAdminRequest = z.infer<typeof UpdateAdminRequestSchema>;
 
-export type InviteAdminInput = {
+export type AddAdminInput = {
   actingUser: SessionUser;
-  request: InviteAdminRequest;
+  request: AddAdminRequest;
 };
 
 export type AdminTargetInput = {
@@ -50,27 +42,6 @@ export type UpdateAdminInput = AdminTargetInput & {
   patch: UpdateAdminRequest;
 };
 
-export const ForgotPasswordRequestSchema = z.object({
-  email: z
-    .string()
-    .trim()
-    .min(1, "Email wajib diisi.")
-    .email("Email tidak valid."),
-});
-
-export type ForgotPasswordRequest = z.infer<typeof ForgotPasswordRequestSchema>;
-
-export const AcceptInviteRequestSchema = z.object({
-  token: z.string().min(1, "Token tidak valid."),
-  password: z.string().min(8, "Password minimal 8 karakter."),
-});
-
-export type AcceptInviteRequest = z.infer<typeof AcceptInviteRequestSchema>;
-
-export const ResetPasswordRequestSchema = AcceptInviteRequestSchema;
-
-export type ResetPasswordRequest = z.infer<typeof ResetPasswordRequestSchema>;
-
 export type AdminResponse = {
   id: string;
   email: string;
@@ -80,13 +51,21 @@ export type AdminResponse = {
   created_at: string;
   is_self: boolean;
   can_manage: boolean;
-  can_rename: boolean;
+};
+
+export type StaffOption = {
+  sso_user_id: number;
+  name: string;
+  email: string;
+  role_label: string;
 };
 
 export type AdminListResponse = {
   admins: AdminResponse[];
   role_options: AdminRole[];
   can_manage: boolean;
+  staff_options: StaffOption[];
+  staff_unavailable: boolean;
 };
 
 export type AdminMutationFailure =
@@ -100,20 +79,10 @@ export type AdminMutationResult =
       message: string;
     };
 
-export type InviteAdminResult =
+export type AddAdminResult =
   | { ok: true; admin: AdminResponse }
   | {
       ok: false;
-      reason: "already_exists" | "forbidden_role";
+      reason: AddAdminFailure;
       message: string;
     };
-
-export type ActionTokenStatus = "valid" | "invalid_token" | "expired";
-
-export type CheckedActionToken =
-  | { status: "valid"; actionToken: AdminActionToken; admin: AdminSummary }
-  | { status: "invalid_token" | "expired" };
-
-export type CredentialFlowResult =
-  | { ok: true; tokens: TokenPair }
-  | { ok: false; reason: "invalid_token" | "expired"; message: string };

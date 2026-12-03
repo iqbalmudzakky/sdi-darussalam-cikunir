@@ -6,12 +6,17 @@ import {
   hashRefreshToken,
   REFRESH_TOKEN_TTL_SECONDS,
 } from "@/modules/crypto/tokens";
-import { comparePassword } from "@/modules/crypto/hash";
+import * as ssoClient from "@/modules/sso/client";
 import {
   LOGIN_RATE_LIMIT_MAX_PER_EMAIL,
   LOGIN_RATE_LIMIT_MAX_PER_IP,
   LOGIN_RATE_LIMIT_WINDOW_MINUTES,
+  SSO_SIGN_IN_FAILURE_REASON,
 } from "@/modules/shared/constant/account/auth";
+import {
+  SSO_REJECTED_USER_TYPES,
+  SSO_STAFF_USER_TYPE,
+} from "@/modules/shared/constant/account/sso";
 import {
   ADMIN_ROLES,
   ROLE_PERMISSIONS,
@@ -19,13 +24,14 @@ import {
   type Permission,
 } from "@/modules/shared/constant/account/role";
 import type {
-  AdminCredentials,
   AdminPatch,
   AdminSummary,
   CountLoginAttemptsInput,
-  NewInvitedAdmin,
+  LoginRejection,
+  NewAdmin,
   NewLoginAttempt,
   NewRefreshToken,
+  SsoLink,
 } from "./entity";
 import type { LoginRequest, LoginResult, SessionUser, TokenPair } from "./dto";
 
@@ -59,9 +65,12 @@ export async function login(
   ipAddress: string,
 ): Promise<LoginResult> {
   try {
-    const attemptEmail = input.email.toLowerCase();
+    const attempt: NewLoginAttempt = {
+      email: input.identity.toLowerCase(),
+      ip_address: ipAddress,
+    };
     const countInput: CountLoginAttemptsInput = {
-      email: attemptEmail,
+      email: attempt.email,
       ipAddress,
       windowMinutes: LOGIN_RATE_LIMIT_WINDOW_MINUTES,
     };
@@ -72,35 +81,64 @@ export async function login(
       counts.by_email >= LOGIN_RATE_LIMIT_MAX_PER_EMAIL ||
       counts.by_ip >= LOGIN_RATE_LIMIT_MAX_PER_IP
     ) {
-      const rateLimited: LoginResult = { ok: false, reason: "rate_limited" };
-      return rateLimited;
+      const rateLimited: LoginRejection = {
+        reason: "rate_limited",
+        attempt,
+        retryAfterMinutes: LOGIN_RATE_LIMIT_WINDOW_MINUTES,
+      };
+      return rejectLogin(rateLimited);
     }
 
-    const admin = await withDbLogging("auth.findByEmail", () =>
-      repository.findByEmail(input.email),
-    );
-    const passwordHash =
-      admin?.status === "active" ? admin.password_hash : null;
-    const passwordMatches = passwordHash
-      ? await comparePassword(input.password, passwordHash)
-      : false;
-    if (!admin || !passwordMatches) {
-      const attempt: NewLoginAttempt = {
-        email: attemptEmail,
-        ip_address: ipAddress,
+    const credentials: ssoClient.SsoCredentials = {
+      identity: input.identity,
+      password: input.password,
+    };
+    const signInResult = await ssoClient.signIn(credentials);
+    if (!signInResult.ok) {
+      const retryAfterSeconds = signInResult.retryAfterSeconds ?? 0;
+      const retryAfterRawMinutes = retryAfterSeconds / 60;
+      const retryAfterMinutes = Math.ceil(retryAfterRawMinutes) || null;
+      const signInRejection: LoginRejection = {
+        reason: SSO_SIGN_IN_FAILURE_REASON[signInResult.reason],
+        attempt,
+        retryAfterMinutes,
       };
-      await withDbLogging("auth.insertLoginAttempt", () =>
-        repository.insertLoginAttempt(attempt),
+      return rejectLogin(signInRejection);
+    }
+
+    const profileResult = await ssoClient.fetchProfile(signInResult.token);
+    await ssoClient.signOut(signInResult.token);
+    const isRejectedType =
+      profileResult.ok &&
+      SSO_REJECTED_USER_TYPES.includes(profileResult.profile.type);
+    if (!profileResult.ok || isRejectedType) {
+      const profileReason = profileResult.ok ? "invalid" : profileResult.reason;
+      const profileRejection: LoginRejection = {
+        reason: SSO_SIGN_IN_FAILURE_REASON[profileReason],
+        attempt,
+        retryAfterMinutes: null,
+      };
+      return rejectLogin(profileRejection);
+    }
+
+    const { profile } = profileResult;
+    const admin = await findAccountForSsoUser(profile);
+    if (!admin || admin.status !== "active") {
+      console.warn(
+        "auth.login: SSO user has no active PMB account",
+        profile.id,
+        profile.type,
       );
-      const invalid: LoginResult = {
-        ok: false,
-        reason: "invalid_credentials",
+      const notRegistered: LoginRejection = {
+        reason: "not_registered",
+        attempt,
+        retryAfterMinutes: null,
       };
-      return invalid;
+      return rejectLogin(notRegistered);
     }
 
     await withDbLogging("auth.deleteLoginAttemptsForEmail", () =>
-      repository.deleteLoginAttemptsForEmail(attemptEmail),
+      repository.deleteLoginAttemptsForEmail(attempt.email),
     );
     const user: SessionUser = {
       id: admin.id,
@@ -111,7 +149,7 @@ export async function login(
     const success: LoginResult = { ok: true, tokens };
     return success;
   } catch (error) {
-    console.error(`auth.login failed for ${input.email}:`, error);
+    console.error("auth.login failed:", input.identity, error);
     throw error;
   }
 }
@@ -155,6 +193,14 @@ export async function refreshSession(
     await withDbLogging("auth.revokeRefreshToken", () =>
       repository.revokeRefreshToken(existing.id),
     );
+    if (admin.sso_user_id === null) return null;
+
+    const staffResult =
+      admin.role === "developer" ? null : await ssoClient.fetchStaff();
+    const staff = staffResult?.ok
+      ? staffResult.staff.find((person) => person.id === admin.sso_user_id)
+      : undefined;
+    if (staffResult?.ok && !staff?.active) return null;
 
     const user: SessionUser = {
       id: admin.id,
@@ -170,11 +216,27 @@ export async function refreshSession(
   }
 }
 
-export async function findAccountByEmail(
+export async function findAccountBySsoUserId(
+  ssoUserId: number,
+): Promise<AdminSummary | null> {
+  const admin = await withDbLogging("auth.findBySsoUserId", () =>
+    repository.findBySsoUserId(ssoUserId),
+  );
+  return admin;
+}
+
+export async function findUnlinkedAccountByEmail(
   email: string,
-): Promise<AdminCredentials | null> {
-  const admin = await withDbLogging("auth.findByEmail", () =>
-    repository.findByEmail(email),
+): Promise<AdminSummary | null> {
+  const admin = await withDbLogging("auth.findUnlinkedByEmail", () =>
+    repository.findUnlinkedByEmail(email),
+  );
+  return admin;
+}
+
+export async function linkAccountToSso(link: SsoLink): Promise<AdminSummary> {
+  const admin = await withDbLogging("auth.saveSsoLink", () =>
+    repository.saveSsoLink(link),
   );
   return admin;
 }
@@ -195,11 +257,9 @@ export async function listAccounts(): Promise<AdminSummary[]> {
   return admins;
 }
 
-export async function createInvitedAccount(
-  newAdmin: NewInvitedAdmin,
-): Promise<AdminSummary> {
-  const admin = await withDbLogging("auth.insertInvitedAdmin", () =>
-    repository.insertInvitedAdmin(newAdmin),
+export async function createAccount(newAdmin: NewAdmin): Promise<AdminSummary> {
+  const admin = await withDbLogging("auth.insertAdmin", () =>
+    repository.insertAdmin(newAdmin),
   );
   return admin;
 }
@@ -210,26 +270,6 @@ export async function updateAccount(
 ): Promise<AdminSummary> {
   const admin = await withDbLogging("auth.updateAdmin", () =>
     repository.updateAdmin(id, patch),
-  );
-  return admin;
-}
-
-export async function activateAccount(
-  id: string,
-  passwordHash: string,
-): Promise<AdminSummary> {
-  const admin = await withDbLogging("auth.setPasswordAndActivate", () =>
-    repository.setPasswordAndActivate(id, passwordHash),
-  );
-  return admin;
-}
-
-export async function updateAccountPassword(
-  id: string,
-  passwordHash: string,
-): Promise<AdminSummary> {
-  const admin = await withDbLogging("auth.updatePassword", () =>
-    repository.updatePassword(id, passwordHash),
   );
   return admin;
 }
@@ -288,4 +328,47 @@ export async function cleanupStaleSessions(): Promise<{
     console.error("auth.cleanupStaleSessions failed:", error);
     throw error;
   }
+}
+
+async function rejectLogin(rejection: LoginRejection): Promise<LoginResult> {
+  if (rejection.reason === "invalid_credentials") {
+    await withDbLogging("auth.insertLoginAttempt", () =>
+      repository.insertLoginAttempt(rejection.attempt),
+    );
+  }
+  const failure: LoginResult = {
+    ok: false,
+    reason: rejection.reason,
+    retryAfterMinutes: rejection.retryAfterMinutes,
+  };
+  return failure;
+}
+
+async function findAccountForSsoUser(
+  profile: ssoClient.SsoProfile,
+): Promise<AdminSummary | null> {
+  const isStaff = profile.type === SSO_STAFF_USER_TYPE;
+  const fullName = isStaff ? profile.name : null;
+
+  const linked = await findAccountBySsoUserId(profile.id);
+  const isNameCurrent = !fullName || fullName === linked?.full_name;
+  if (linked && isNameCurrent) return linked;
+
+  const staffResult = linked || !isStaff ? null : await ssoClient.fetchStaff();
+  const staff = staffResult?.ok
+    ? staffResult.staff.find((person) => person.id === profile.id)
+    : undefined;
+  const unlinked = staff?.email
+    ? await findUnlinkedAccountByEmail(staff.email)
+    : null;
+
+  const account = linked ?? unlinked;
+  if (!account) return null;
+
+  const link: SsoLink = {
+    id: account.id,
+    ssoUserId: profile.id,
+    fullName,
+  };
+  return linkAccountToSso(link);
 }

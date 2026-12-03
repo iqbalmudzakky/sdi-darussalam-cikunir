@@ -1,7 +1,7 @@
 import type {
   AdminItem,
+  AddAdminInput,
   AdminListResponse,
-  InviteAdminInput,
   UpdateAdminInput,
 } from "@/types/account/Admin";
 
@@ -11,8 +11,8 @@ export async function listAdmins(): Promise<AdminListResponse> {
   return res.json();
 }
 
-export async function inviteAdmin(
-  input: InviteAdminInput,
+export async function addAdmin(
+  input: AddAdminInput,
 ): Promise<{ ok: true; admin: AdminItem } | { ok: false; error: string }> {
   const res = await fetch("/api/admins", {
     method: "POST",
@@ -21,7 +21,7 @@ export async function inviteAdmin(
   });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
-    return { ok: false, error: data.error ?? "Gagal mengundang admin." };
+    return { ok: false, error: data.error ?? "Gagal menambah akun." };
   }
   return { ok: true, admin: await res.json() };
 }
@@ -49,19 +49,6 @@ export async function deleteAdmin(
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
     return { ok: false, error: data.error ?? "Gagal menghapus admin." };
-  }
-  return { ok: true };
-}
-
-export async function resendInvite(
-  id: string,
-): Promise<{ ok: true } | { ok: false; error: string }> {
-  const res = await fetch(`/api/admins/${id}/resend-invite`, {
-    method: "POST",
-  });
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({}));
-    return { ok: false, error: data.error ?? "Gagal mengirim ulang undangan." };
   }
   return { ok: true };
 }

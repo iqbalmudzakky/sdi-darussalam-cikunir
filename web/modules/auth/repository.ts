@@ -1,35 +1,58 @@
 import { sql } from "@/modules/db/postgres";
 import type {
-  AdminCredentials,
   AdminPatch,
   AdminRole,
   AdminSummary,
   CountLoginAttemptsInput,
   LoginAttemptCounts,
+  NewAdmin,
   NewLoginAttempt,
-  NewInvitedAdmin,
   NewRefreshToken,
   RefreshToken,
+  SsoLink,
 } from "./entity";
 
-export async function findByEmail(
+export async function findById(id: string): Promise<AdminSummary | null> {
+  const rows = await sql.unsafe<AdminSummary[]>(
+    `SELECT id, email, full_name, role, status, sso_user_id, created_at FROM admin_users WHERE id = $1`,
+    [id],
+  );
+  return rows[0] ?? null;
+}
+
+export async function findBySsoUserId(
+  ssoUserId: number,
+): Promise<AdminSummary | null> {
+  const rows = await sql.unsafe<AdminSummary[]>(
+    `SELECT id, email, full_name, role, status, sso_user_id, created_at FROM admin_users WHERE sso_user_id = $1`,
+    [ssoUserId],
+  );
+  return rows[0] ?? null;
+}
+
+export async function findUnlinkedByEmail(
   email: string,
-): Promise<AdminCredentials | null> {
-  const rows = await sql.unsafe<AdminCredentials[]>(
-    `SELECT id, email, password_hash, role, status
-     FROM admin_users WHERE email = $1`,
+): Promise<AdminSummary | null> {
+  const rows = await sql.unsafe<AdminSummary[]>(
+    `SELECT id, email, full_name, role, status, sso_user_id, created_at FROM admin_users
+     WHERE lower(email) = lower($1) AND sso_user_id IS NULL`,
     [email],
   );
   return rows[0] ?? null;
 }
 
-export async function findById(id: string): Promise<AdminSummary | null> {
+export async function saveSsoLink(link: SsoLink): Promise<AdminSummary> {
   const rows = await sql.unsafe<AdminSummary[]>(
-    `SELECT id, email, full_name, role, status, created_at
-     FROM admin_users WHERE id = $1`,
-    [id],
+    `UPDATE admin_users
+     SET sso_user_id = $2,
+         full_name = COALESCE($3, full_name),
+         status = CASE WHEN status = 'invited' THEN 'active' ELSE status END,
+         updated_at = now()
+     WHERE id = $1
+     RETURNING id, email, full_name, role, status, sso_user_id, created_at`,
+    [link.id, link.ssoUserId, link.fullName],
   );
-  return rows[0] ?? null;
+  return rows[0];
 }
 
 export async function insertRefreshToken(
@@ -74,19 +97,16 @@ export async function revokeAllRefreshTokensForUser(
 
 export async function listAdmins(): Promise<AdminSummary[]> {
   return sql.unsafe<AdminSummary[]>(
-    `SELECT id, email, full_name, role, status, created_at
-     FROM admin_users ORDER BY created_at`,
+    `SELECT id, email, full_name, role, status, sso_user_id, created_at FROM admin_users ORDER BY created_at`,
   );
 }
 
-export async function insertInvitedAdmin(
-  input: NewInvitedAdmin,
-): Promise<AdminSummary> {
+export async function insertAdmin(input: NewAdmin): Promise<AdminSummary> {
   const rows = await sql.unsafe<AdminSummary[]>(
-    `INSERT INTO admin_users (email, full_name, role, status, password_hash)
-     VALUES ($1, $3, $2, 'invited', NULL)
-     RETURNING id, email, full_name, role, status, created_at`,
-    [input.email, input.role, input.full_name],
+    `INSERT INTO admin_users (email, full_name, role, status, sso_user_id)
+     VALUES ($1, $2, $3, 'active', $4)
+     RETURNING id, email, full_name, role, status, sso_user_id, created_at`,
+    [input.email, input.full_name, input.role, input.sso_user_id],
   );
   return rows[0];
 }
@@ -99,39 +119,10 @@ export async function updateAdmin(
     `UPDATE admin_users
      SET role = COALESCE($1, role),
          status = COALESCE($2, status),
-         full_name = COALESCE($4, full_name),
          updated_at = now()
      WHERE id = $3
-     RETURNING id, email, full_name, role, status, created_at`,
-    [patch.role ?? null, patch.status ?? null, id, patch.full_name ?? null],
-  );
-  return rows[0];
-}
-
-export async function setPasswordAndActivate(
-  id: string,
-  passwordHash: string,
-): Promise<AdminSummary> {
-  const rows = await sql.unsafe<AdminSummary[]>(
-    `UPDATE admin_users
-     SET password_hash = $1, status = 'active', updated_at = now()
-     WHERE id = $2
-     RETURNING id, email, full_name, role, status, created_at`,
-    [passwordHash, id],
-  );
-  return rows[0];
-}
-
-export async function updatePassword(
-  id: string,
-  passwordHash: string,
-): Promise<AdminSummary> {
-  const rows = await sql.unsafe<AdminSummary[]>(
-    `UPDATE admin_users
-     SET password_hash = $1, updated_at = now()
-     WHERE id = $2
-     RETURNING id, email, full_name, role, status, created_at`,
-    [passwordHash, id],
+     RETURNING id, email, full_name, role, status, sso_user_id, created_at`,
+    [patch.role ?? null, patch.status ?? null, id],
   );
   return rows[0];
 }

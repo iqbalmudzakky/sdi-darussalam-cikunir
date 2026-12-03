@@ -5,8 +5,6 @@ import type { SessionUser } from "@/modules/auth/dto";
 
 export const ACCESS_TOKEN_TTL_SECONDS = 60 * 60 * 8;
 export const REFRESH_TOKEN_TTL_SECONDS = 60 * 60 * 24 * 30;
-export const INVITE_TOKEN_TTL_SECONDS = 60 * 60 * 4;
-export const RESET_TOKEN_TTL_SECONDS = 60 * 60 * 1;
 
 function getAccessSecret(): Uint8Array {
   return new TextEncoder().encode(process.env.JWT_ACCESS_SECRET!);

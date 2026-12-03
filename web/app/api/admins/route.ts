@@ -1,10 +1,8 @@
 import { NextResponse } from "next/server";
 import { requirePermission } from "@/lib/auth/session";
 import * as adminService from "@/modules/admin/service";
-import {
-  InviteAdminRequestSchema,
-  type InviteAdminInput,
-} from "@/modules/admin/dto";
+import { AddAdminRequestSchema, type AddAdminInput } from "@/modules/admin/dto";
+import { ADD_ADMIN_FAILURE_STATUS } from "@/modules/shared/constant/account/auth";
 
 export async function GET() {
   const user = await requirePermission("view_accounts");
@@ -31,7 +29,7 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json();
-  const parsed = InviteAdminRequestSchema.safeParse(body);
+  const parsed = AddAdminRequestSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
       { error: parsed.error.issues[0]?.message ?? "Data tidak valid." },
@@ -40,20 +38,20 @@ export async function POST(request: Request) {
   }
 
   try {
-    const inviteInput: InviteAdminInput = {
+    const addInput: AddAdminInput = {
       actingUser: user,
       request: parsed.data,
     };
-    const result = await adminService.inviteAdmin(inviteInput);
+    const result = await adminService.addAdmin(addInput);
     if (!result.ok) {
-      const status = result.reason === "forbidden_role" ? 403 : 409;
+      const status = ADD_ADMIN_FAILURE_STATUS[result.reason];
       return NextResponse.json({ error: result.message }, { status });
     }
     return NextResponse.json(result.admin, { status: 201 });
   } catch (error) {
     console.error("POST /api/admins failed:", error);
     return NextResponse.json(
-      { error: "Gagal mengundang admin." },
+      { error: "Gagal menambah akun." },
       { status: 500 },
     );
   }

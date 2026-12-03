@@ -2,20 +2,8 @@
 
 import { useState } from "react";
 import { cva } from "class-variance-authority";
-import {
-  Calendar,
-  Loader2,
-  Mail,
-  Power,
-  Trash2,
-  type LucideIcon,
-} from "lucide-react";
+import { Calendar, Power, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/form/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-} from "@/components/ui/overlay/dialog";
 import {
   Select,
   SelectContent,
@@ -31,7 +19,7 @@ import type {
   AdminRole,
   UpdateAdminInput,
 } from "@/types/account/Admin";
-import { RenameAdminDialog } from "./RenameAdminDialog";
+import { ConfirmActionDialog } from "./ConfirmActionDialog";
 
 type ActionResult = { ok: boolean; error?: string };
 
@@ -40,7 +28,6 @@ type AdminEditCardProps = {
   roleOptions: AdminRole[];
   onUpdate: (id: string, patch: UpdateAdminInput) => Promise<ActionResult>;
   onDelete: (id: string) => Promise<ActionResult>;
-  onResendInvite: (id: string) => Promise<ActionResult>;
 };
 
 type RoleSelectProps = {
@@ -48,18 +35,6 @@ type RoleSelectProps = {
   roleOptions: AdminRole[];
   disabled: boolean;
   onChange: (role: AdminRole) => void;
-};
-
-type ConfirmActionDialogProps = {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  title: string;
-  email: string;
-  confirmLabel: string;
-  icon: LucideIcon;
-  tone: "neutral" | "danger";
-  isBusy: boolean;
-  onConfirm: () => void;
 };
 
 const statusBadgeVariants = cva(
@@ -81,27 +56,6 @@ const statusDotVariants = cva("h-1.5 w-1.5 rounded-full", {
       invited: "bg-amber-500",
       active: "bg-brand-600",
       deactivated: "bg-gray-400",
-    },
-  },
-});
-
-const confirmIconVariants = cva(
-  "flex h-16 w-16 items-center justify-center rounded-full",
-  {
-    variants: {
-      tone: {
-        neutral: "bg-gray-100 text-gray-700",
-        danger: "bg-red-50 text-red-600",
-      },
-    },
-  },
-);
-
-const confirmButtonVariants = cva("h-10 flex-1 text-white", {
-  variants: {
-    tone: {
-      neutral: "bg-brand-600 hover:bg-brand-700",
-      danger: "bg-red-600 hover:bg-red-700",
     },
   },
 });
@@ -144,12 +98,15 @@ export function AdminEditCard({
   roleOptions,
   onUpdate,
   onDelete,
-  onResendInvite,
 }: AdminEditCardProps) {
   const toast = useToast();
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const [isConfirmingDeactivate, setIsConfirmingDeactivate] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
+  const isActive = item.status === "active";
+  const powerLabel = isActive
+    ? `Nonaktifkan ${item.email}`
+    : `Aktifkan kembali ${item.email}`;
 
   async function runAction(
     action: () => Promise<ActionResult>,
@@ -182,11 +139,12 @@ export function AdminEditCard({
     });
   }
 
-  async function handleResendInvite() {
-    await runAction(() => onResendInvite(item.id), {
-      success: "Undangan dikirim ulang",
-      failure: "Gagal mengirim ulang undangan",
-    });
+  function handlePowerClick() {
+    if (isActive) {
+      setIsConfirmingDeactivate(true);
+      return;
+    }
+    handleReactivate();
   }
 
   async function handleConfirmDeactivate() {
@@ -208,17 +166,12 @@ export function AdminEditCard({
   return (
     <>
       <div className={cardVariants({ self: item.is_self })}>
-        <div className="flex items-start gap-2">
-          <div className="min-w-0 flex-1">
-            <h3 className="font-semibold wrap-break-word text-gray-900">
-              {item.full_name || item.email}
-            </h3>
-            {item.full_name && (
-              <p className="text-xs break-all text-gray-500">{item.email}</p>
-            )}
-          </div>
-          {item.can_rename && (
-            <RenameAdminDialog item={item} onUpdate={onUpdate} />
+        <div className="min-w-0">
+          <h3 className="font-semibold wrap-break-word text-gray-900">
+            {item.full_name || item.email}
+          </h3>
+          {item.full_name && (
+            <p className="text-xs break-all text-gray-500">{item.email}</p>
           )}
         </div>
 
@@ -248,36 +201,14 @@ export function AdminEditCard({
               onChange={handleRoleChange}
             />
 
-            {item.status === "invited" && (
-              <Button
-                type="button"
-                size="icon"
-                variant="outline"
-                onClick={handleResendInvite}
-                disabled={isBusy}
-                aria-label={`Kirim ulang undangan ${item.email}`}
-                className={iconButtonClassName}
-              >
-                <Mail className="h-4 w-4" />
-              </Button>
-            )}
-
             {item.status !== "invited" && (
               <Button
                 type="button"
                 size="icon"
                 variant="outline"
-                onClick={
-                  item.status === "active"
-                    ? () => setIsConfirmingDeactivate(true)
-                    : handleReactivate
-                }
+                onClick={handlePowerClick}
                 disabled={isBusy}
-                aria-label={
-                  item.status === "active"
-                    ? `Nonaktifkan ${item.email}`
-                    : `Aktifkan kembali ${item.email}`
-                }
+                aria-label={powerLabel}
                 className={iconButtonClassName}
               >
                 <Power className="h-4 w-4" />
@@ -368,58 +299,5 @@ function RoleSelect({
         ))}
       </SelectContent>
     </Select>
-  );
-}
-
-function ConfirmActionDialog({
-  open,
-  onOpenChange,
-  title,
-  email,
-  confirmLabel,
-  icon: Icon,
-  tone,
-  isBusy,
-  onConfirm,
-}: ConfirmActionDialogProps) {
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent size="sm" showCloseButton={false}>
-        <div className="flex flex-col items-center gap-3.5 text-center">
-          <span className={confirmIconVariants({ tone })}>
-            <Icon className="h-7 w-7" />
-          </span>
-          <DialogTitle className="text-lg">{title}</DialogTitle>
-          <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 py-1 pr-3 pl-2.5 text-sm font-semibold text-gray-700">
-            <Mail className="h-3.5 w-3.5 shrink-0 text-gray-500" />
-            <span className="truncate">{email}</span>
-          </span>
-        </div>
-
-        <div className="mt-6 flex gap-2.5">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => onOpenChange(false)}
-            disabled={isBusy}
-            className="h-10 flex-1"
-          >
-            Batal
-          </Button>
-          <Button
-            type="button"
-            onClick={onConfirm}
-            disabled={isBusy}
-            className={confirmButtonVariants({ tone })}
-          >
-            {isBusy ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              confirmLabel
-            )}
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
   );
 }
