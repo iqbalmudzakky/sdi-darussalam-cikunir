@@ -1125,7 +1125,7 @@ diketik dua kali, tapi tetap bisa diubah.
 | K17 | Angka pendaftar dihitung per **tahun ajaran target**. Landing page = TA yang sedang dibuka. Statistik = rincian per TA target                                                           |
 | K18 | Peran akun diganti: Kepsek, Wakepsek, TU, Guru, Admin (dev)                                                                                                                             |
 | K19 | Nomor pendaftaran: urut per TA target, mis. `2728-001`                                                                                                                                  |
-| K20 | WA setelah form pendek ke **satu nomor CP PMB**. CP Bag. Keuangan (bagian pembayaran uang masuk) berbeda dan di luar alur website — keduanya diatur kepsek                          |
+| K20 | WA setelah form pendek ke **satu nomor CP PMB**. CP Bag. Keuangan (bagian pembayaran uang masuk) berbeda dan di luar alur website — keduanya diatur kepsek                              |
 | K21 | Usia per 1 Juli: ≥ 6 tahun = Cukup. Di bawah 6 tahun = dengan persyaratan khusus; form menampilkan info dengan tombol WA ke CP PMB, form tetap bisa dikirim                             |
 | K22 | Nomor surat: `<urut>.09/PMB-SDI-DC/<bulan Romawi>/<tahun>`. `09` = nomor unit SDI Darussalam Cikunir di yayasan                                                                         |
 | K23 | PDF dibuat dengan `@react-pdf/renderer`                                                                                                                                                 |
@@ -1147,7 +1147,7 @@ diketik dua kali, tapi tetap bisa diubah.
 | K39 | Tidak Diterima memakai format Surat Keterangan yang sama: "TIDAK LULUS / Tidak Diterima", Hal "Keterangan tidak diterima sekolah", tanpa bagian pembayaran, rekening, catatan & contact |
 | K40 | Surat pernyataan tidak dikunci lunas: dicetak & ditandatangani di sekolah. Yang dikunci lunas hanya dokumen yang dikirim lewat WA (Profil Kesiapan, Surat Keterangan)                   |
 | K41 | Pendaftar bisa **dihapus permanen** (untuk data latihan guru), termasuk yang sudah lunas; peringatan "tidak bisa dikembalikan". Beda dengan Batal: hilang dari statistik (25 Nov 2026)  |
-| K42 | Batas bayar uang masuk = **7 hari setelah tanggal Surat Keterangan Diterima** (bisa diubah di surat). Surat pernyataan menulis "7 hari setelah dinyatakan diterima" (2 Des 2026)         |
+| K42 | Batas bayar uang masuk = **7 hari setelah tanggal Surat Keterangan Diterima** (bisa diubah di surat). Surat pernyataan menulis "7 hari setelah dinyatakan diterima" (2 Des 2026)        |
 
 #### 11.2.1 Hasil observasi bukan penentu otomatis
 
@@ -1291,14 +1291,14 @@ pendaftar sudah ada lebih dulu. Kolom baru `recorded_by` (akun yang menandai lun
 
 #### 11.5.2 Tabel baru
 
-| Tabel                     | Domain               | Isi                                                                                              |
-| ------------------------- | -------------------- | ------------------------------------------------------------------------------------------------ |
-| `registration_links`      | `registration-link`  | Token link ortu (hash), kedaluwarsa; `kind` `form` (form lengkap) / `documents` (PDF)            |
-| `admission_tests`         | `admission-test`     | Jadwal tes, pewawancara anak & ortu, pengingat terkirim, tanggal + catatan tes manual (pindahan) |
-| `observations`            | `observation`        | Tanggal, observer, catatan awal, rekomendasi                                                     |
-| `observation_scores`      | `observation`        | 56 baris: nomor indikator, skor 1–4, catatan                                                     |
-| `admission_settings`      | `admission-settings` | Satu baris: nominal per program, diskon, rekening, penanda tangan, CP PMB, CP Bag. Keuangan  |
-| `admission_letters`       | `admission-letter`   | Satu baris per pendaftar per jenis (`statement`, `decision`): salinan isi surat (jsonb)          |
+| Tabel                | Domain               | Isi                                                                                              |
+| -------------------- | -------------------- | ------------------------------------------------------------------------------------------------ |
+| `registration_links` | `registration-link`  | Token link ortu (hash), kedaluwarsa; `kind` `form` (form lengkap) / `documents` (PDF)            |
+| `admission_tests`    | `admission-test`     | Jadwal tes, pewawancara anak & ortu, pengingat terkirim, tanggal + catatan tes manual (pindahan) |
+| `observations`       | `observation`        | Tanggal, observer, catatan awal, rekomendasi                                                     |
+| `observation_scores` | `observation`        | 56 baris: nomor indikator, skor 1–4, catatan                                                     |
+| `admission_settings` | `admission-settings` | Satu baris: nominal per program, diskon, rekening, penanda tangan, CP PMB, CP Bag. Keuangan      |
+| `admission_letters`  | `admission-letter`   | Satu baris per pendaftar per jenis (`statement`, `decision`): salinan isi surat (jsonb)          |
 
 - **Daftar 56 indikator dan 9 dimensi disimpan di kode** (`modules/shared/constant`), bukan di
   tabel. Isinya tetap dan berubah paling sekali setahun lewat rilis. Skor menyimpan nomor
@@ -1538,7 +1538,8 @@ tersimpan) yang masih `pending` dibiarkan bisa selesai sampai kedaluwarsa. Jalur
    begitu siap.
 6. Satu akun SSO–LMS–PMB (bab 12): setelah fitur wawancara selesai.
 
-Setiap PR: **kode → review → deploy staging → uji → deploy production**, dengan aturan rilis:
+Setiap PR: **kode → review → deploy staging → uji API (agent) → uji tampilan (user) → deploy
+production**, dengan aturan rilis:
 
 - **PR 1 rilis sendiri ke production.** Tidak mengubah alur pendaftar, dan peran baru perlu
   dicoba di production sebelum alur baru bergantung padanya.
@@ -1551,6 +1552,28 @@ Setiap PR: **kode → review → deploy staging → uji → deploy production**,
   langsung, lalu digabung balik ke `staging`.
 - Layar baru (form pendek, detail pendaftar, observasi, surat, statistik) didesain dulu di
   FigCraft per PR, disetujui, baru dikodekan.
+
+#### 11.8.1 Cara uji (sejak 3 Des 2026)
+
+Uji E2E dibagi dua supaya cepat. Agent menguji semua yang bisa lewat API. User hanya menguji yang
+harus dilihat di layar.
+
+| Langkah         | Siapa | Isi                                                                                                                                                                      |
+| --------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1. Uji API      | Agent | Panggil API staging dengan akun di `docs/STAGING-CREDENTIALS.md`: alur status, hak akses per peran, simpan data, link WA & token, PDF (status dan isi teks), pesan error |
+| 2. Cek data     | Agent | `SELECT` ke database staging untuk memastikan isi tabel benar                                                                                                            |
+| 3. Lapor        | Agent | Hasil dalam tabel (skenario → hasil). Yang gagal diperbaiki dulu, lalu diuji ulang                                                                                       |
+| 4. Uji tampilan | User  | Hanya yang tidak bisa lewat API: tampilan HP/tablet/desktop, PDF dilihat, WhatsApp terbuka, email masuk, login di browser. Langkah bernomor, dijawab per nomor           |
+
+Aturan:
+
+- Data uji dibuat lewat API, bukan disisipkan ke database. Pakai nama dummy, bukan data anak asli.
+  Sebelum membuat, agent menyebutkan data apa yang akan dibuat.
+- Tidak ada endpoint khusus uji.
+- Production tidak diuji lewat API yang menulis data. Setelah rilis, agent hanya membaca log dan
+  `SELECT`.
+- Hak akses per peran butuh akun staging untuk tiap peran (kepsek, wakepsek, guru). Sebelum login SSO
+  berjalan, akun itu dibuat di PMB staging. Sesudahnya, pakai akun uji SSO staging.
 
 ---
 
