@@ -1,6 +1,8 @@
+import { createHash } from "crypto";
 import {
   SCHOOL_NPSN,
   SSO_DEVICE_NAME,
+  SSO_PROFILE_CACHE_MS,
   SSO_REQUEST_TIMEOUT_MS,
   SSO_STAFF_CACHE_MS,
 } from "@/modules/shared/constant/account/sso";
@@ -78,7 +80,14 @@ type StaffCache = {
   fetchedAt: number;
 };
 
+type ProfileCacheEntry = {
+  result: SsoProfileResult;
+  fetchedAt: number;
+};
+
 let staffCache: StaffCache | null = null;
+
+const profileCache = new Map<string, ProfileCacheEntry>();
 
 export async function signIn(
   credentials: SsoCredentials,
@@ -195,6 +204,26 @@ export async function fetchProfile(token: string): Promise<SsoProfileResult> {
   };
   const success: SsoProfileResult = { ok: true, profile };
   return success;
+}
+
+export async function fetchProfileCached(
+  token: string,
+): Promise<SsoProfileResult> {
+  const cacheKey = createHash("sha256").update(token).digest("hex");
+  const cached = profileCache.get(cacheKey);
+  const cacheAgeMs = cached ? Date.now() - cached.fetchedAt : Infinity;
+  if (cached && cacheAgeMs < SSO_PROFILE_CACHE_MS) return cached.result;
+
+  const result = await fetchProfile(token);
+  if (!result.ok && result.reason === "unavailable") return result;
+
+  for (const [key, entry] of profileCache) {
+    const entryAgeMs = Date.now() - entry.fetchedAt;
+    if (entryAgeMs >= SSO_PROFILE_CACHE_MS) profileCache.delete(key);
+  }
+  const entry: ProfileCacheEntry = { result, fetchedAt: Date.now() };
+  profileCache.set(cacheKey, entry);
+  return result;
 }
 
 export async function signOut(token: string): Promise<void> {

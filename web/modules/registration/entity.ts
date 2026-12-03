@@ -122,6 +122,15 @@ export type RegistrationSourceCounts = {
   offline_recorded: number;
 };
 
+export type RegistrationBreakdownCount = {
+  academic_year: string;
+  status: PpdbRegistrationStatus;
+  program: RegistrationProgram | null;
+  registration_type: RegistrationType;
+  source: RegistrationSource;
+  count: number;
+};
+
 export type UpdateRegistrationInfoInput = {
   registrationId: string;
   registrationType: RegistrationType;

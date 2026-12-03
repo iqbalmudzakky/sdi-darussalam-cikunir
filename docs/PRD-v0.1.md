@@ -1149,6 +1149,7 @@ diketik dua kali, tapi tetap bisa diubah.
 | K41 | Pendaftar bisa **dihapus permanen** (untuk data latihan guru), termasuk yang sudah lunas; peringatan "tidak bisa dikembalikan". Beda dengan Batal: hilang dari statistik (25 Nov 2026)                                                                                                          |
 | K42 | Batas bayar uang masuk = **7 hari setelah tanggal Surat Keterangan Diterima** (bisa diubah di surat). Surat pernyataan menulis "7 hari setelah dinyatakan diterima" (2 Des 2026)                                                                                                                |
 | K43 | Panitia masuk PMB pakai **akun SSO** (email atau username), satu akun untuk SSO, LMS, PMB. Peran PMB tetap diatur di halaman Akun; akun ditambah dengan memilih dari daftar guru & staf SSO, tanpa mengetik. Login password, undangan email, dan reset password PMB dihapus (F20, 2–3 Des 2026) |
+| K44 | Aplikasi HP menampilkan **angka ringkas pendaftar** (tanpa nama anak) per tahun pelajaran berjalan s.d. 2 tahun lagi, untuk pemilik akun PMB aktif. PMB menyediakan satu endpoint baca yang dicek dengan token SSO aplikasi (F21, 3 Des 2026)                                                   |
 
 #### 11.2.1 Hasil observasi bukan penentu otomatis
 
@@ -1580,6 +1581,77 @@ Desain disetujui 3 Des 2026: halaman "Akun — Login SSO" di `docs/design/sdi-da
 **Uji (11.8.1).** Agent menguji lewat API staging dengan akun uji SSO staging (kepsek, guru,
 dan satu akun yang belum terdaftar di PMB). User mengecek layar masuk, toast, dan dialog Tambah.
 
+#### F21 — Ringkasan pendaftar untuk aplikasi HP (K44)
+
+Kepsek minta aplikasi HP Darussalam menampilkan angka pendaftar (3 Des 2026). Aplikasi HP milik
+tim mobile; PMB hanya menyediakan satu endpoint baca. Jawaban tim mobile 3 Des 2026 jadi dasar
+bagian ini.
+
+**Endpoint:** `GET /api/mobile/registration-summary`, header `Authorization: Bearer <token SSO>`.
+
+**Siapa boleh**
+
+1. Token dari aplikasi HP adalah token SSO (Sanctum, satu orang di satu perangkat, tanpa masa
+   berlaku). PMB memanggil `GET {SSO_BASE_URL}/api/v1/saya` dengan token itu. Hasilnya disimpan
+   **5 menit per token** (kuncinya hash token, bukan token aslinya) supaya hemat panggilan SSO.
+2. `id` dari `/saya` dicocokkan ke `admin_users.sso_user_id`. Akun PMB aktif, peran apa pun →
+   boleh. PMB staging mengecek ke SSO staging, production ke SSO production (`SSO_BASE_URL` sudah
+   beda per lingkungan).
+
+| Keadaan                                   | Balasan |
+| ----------------------------------------- | ------- |
+| Tanpa token, atau `/saya` membalas 401    | 401     |
+| Token sah tapi tidak punya akun PMB aktif | 403     |
+| SSO tidak bisa dihubungi                  | 503     |
+
+Aplikasi memanggil endpoint ini saat beranda dibuka; 403 berarti menu disembunyikan. Tidak ada
+endpoint tambahan untuk cek hak.
+
+**Isi**
+
+- Tahun pelajaran: **tahun berjalan** (Juli–Juni; Desember 2026 = 2026/2027), tahun depan, dan
+  2 tahun lagi. Hanya tahun yang ada pendaftarnya. Urut dari tahun berjalan.
+- Dihitung seperti landing page (11.5.3, K27): semua baris pendaftaran per TA target, semua status
+  termasuk Batal. Pendaftar yang dihapus tidak terhitung.
+- `total` = baris pendaftaran + `offline_count` (kertas yang belum diinput), sama dengan landing
+  page. Rincian per status, program, jenis, dan sumber hanya dari baris pendaftaran. Kertas yang
+  belum diinput dikirim terpisah di `offline_not_entered`.
+- Setiap rincian berisi `kode` + `label` (bahasa Indonesia, dari konstanta yang sama dengan
+  dashboard) + `jumlah`. Program kosong berlabel "Belum dipilih". Rincian ber-`jumlah` 0 tidak
+  dikirim.
+
+```json
+{
+  "academic_years": [
+    {
+      "academic_year": "2027/2028",
+      "total": 48,
+      "offline_not_entered": 0,
+      "by_status": [{ "kode": "accepted", "label": "Diterima", "jumlah": 15 }],
+      "by_program": [{ "kode": "tahfizh", "label": "Tahfizh", "jumlah": 18 }],
+      "by_type": [{ "kode": "siswa_baru", "label": "PMB", "jumlah": 44 }],
+      "by_source": [{ "kode": "online", "label": "Online", "jumlah": 40 }]
+    }
+  ],
+  "updated_at": "2026-12-03T07:00:00Z"
+}
+```
+
+**Teknis**
+
+- CORS untuk versi web aplikasi (PWA): origin dari env baru `MOBILE_APP_ORIGINS` (dipisah koma).
+  Production `https://aplikasi.sdidarussalamcikunir.sch.id`, staging
+  `https://staging.aplikasi.sdidarussalamcikunir.sch.id`. Izinkan header `Authorization`, metode
+  `GET`, dan jawab `OPTIONS`. Aplikasi Android/iOS tidak terkena CORS.
+- Hitungan diambil lewat service pemilik tabel: `registration` (baris pendaftaran, satu query
+  `GROUP BY`) dan `registration-stats` (`offline_count`). Akun lewat service `auth`. Panggilan
+  `/saya` lewat `modules/sso/client.ts`.
+- Dimuat saat layar dibuka dan saat ditarik ke bawah; tidak ada pembaruan otomatis.
+
+**Uji (11.8.1).** Agent memanggil endpoint staging dengan token SSO staging dari akun uji (login
+`/auth/masuk` ke SSO staging): kepsek 200, guru tanpa akun PMB 403, token salah 401, preflight
+CORS dari origin staging aplikasi. User mengecek layar di aplikasi HP staging bersama tim mobile.
+
 ---
 
 ### 11.7 Migrasi
@@ -1620,6 +1692,7 @@ di PR 6, setelah semua akun production tersambung ke SSO.
 | 5   | Surat-surat, PDF, pengaturan PMB                 | F15, F16, F17, F18 |
 | 6   | Statistik + buang nilai lama dari `CHECK`        | F19, 11.7          |
 | 7   | Login SSO & akun dari daftar guru (sebelum PR 6) | F20                |
+| 8   | Ringkasan pendaftar untuk aplikasi HP            | F21                |
 
 **Urutan sisa pekerjaan (24 Nov 2026, F7–F11 dan K24/K34/K36 sudah lolos uji staging):**
 
@@ -1676,9 +1749,11 @@ Aturan:
   route-nya siap.
 - **Library PDF baru:** `@react-pdf/renderer` (K23). Berjalan di Node biasa, tanpa browser
   headless, jadi ringan untuk server.
-- **SSO (F20):** `GET /api/v1/pmb/sekolah/{npsn}/staf` sudah di staging (3 Des 2026); production
-  menunggu jadwal pemilik SSO. `/auth/masuk`, `/saya`, `/auth/keluar` sudah ada. Tanpa env baru
-  (`SSO_BASE_URL`, `SSO_PMB_TOKEN` sudah terpasang).
+- **SSO (F20):** `GET /api/v1/pmb/sekolah/{npsn}/staf` sudah di staging dan production (3 Des
+  2026). `/auth/masuk`, `/saya`, `/auth/keluar` sudah ada. Tanpa env baru (`SSO_BASE_URL`,
+  `SSO_PMB_TOKEN` sudah terpasang).
+- **Tim mobile (F21):** menambah alamat PMB di profil sekolah aplikasi (staging dan production)
+  dan membuat layarnya. PMB memasang env `MOBILE_APP_ORIGINS` di staging dan production.
 
 ---
 

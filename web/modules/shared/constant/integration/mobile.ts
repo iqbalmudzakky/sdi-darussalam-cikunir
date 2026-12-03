@@ -1,0 +1,1 @@
+export const MOBILE_CORS_MAX_AGE_SECONDS = 600;

@@ -9,3 +9,5 @@ export const SSO_STAFF_CACHE_MS = 5 * 60 * 1000;
 export const SSO_REJECTED_USER_TYPES = ["siswa", "orang_tua"];
 
 export const SSO_STAFF_USER_TYPE = "guru";
+
+export const SSO_PROFILE_CACHE_MS = 5 * 60 * 1000;

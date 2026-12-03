@@ -54,6 +54,22 @@ export const REGISTRATION_PROGRAM_LABEL = {
   unggulan: "Unggulan",
 } as const;
 
+export const REGISTRATION_SOURCE_LABEL = {
+  online: "Online",
+  offline: "Offline",
+} as const;
+
+export const EMPTY_PROGRAM_CODE = "none";
+
+export const SUMMARY_PROGRAM_LABEL = {
+  ...REGISTRATION_PROGRAM_LABEL,
+  [EMPTY_PROGRAM_CODE]: "Belum dipilih",
+};
+
+export const ACADEMIC_YEAR_START_MONTH = 7;
+
+export const SUMMARY_ACADEMIC_YEAR_COUNT = 3;
+
 export const RECEIVED_DOCUMENT_LABEL = {
   birth_certificate: "Akta",
   family_card: "KK",

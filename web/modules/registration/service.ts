@@ -17,6 +17,7 @@ import type {
   ShortRegistrationIdentity,
   UpdateRegistrationInfoInput,
   UpdateRegistrationFormInput,
+  RegistrationBreakdownCount,
 } from "./entity";
 import type { CreatePpdbRegistrationRequest, RegistrantRegion } from "./dto";
 
@@ -115,12 +116,31 @@ export async function getSourceCounts(
   return counts;
 }
 
+export async function listBreakdownCounts(): Promise<
+  RegistrationBreakdownCount[]
+> {
+  const counts = await withDbLogging(
+    "registration.countBreakdownForAllYears",
+    () => repository.countBreakdownForAllYears(),
+  );
+  return counts;
+}
+
 export async function getSourceCountsForAllYears(): Promise<
   Map<string, RegistrationSourceCounts>
 > {
-  return withDbLogging("registration.countBySourceForAllYears", () =>
-    repository.countBySourceForAllYears(),
-  );
+  const rows = await listBreakdownCounts();
+  const countsByYear = new Map<string, RegistrationSourceCounts>();
+  for (const row of rows) {
+    const counts = countsByYear.get(row.academic_year) ?? {
+      online: 0,
+      offline_recorded: 0,
+    };
+    if (row.source === "online") counts.online += row.count;
+    if (row.source === "offline") counts.offline_recorded += row.count;
+    countsByYear.set(row.academic_year, counts);
+  }
+  return countsByYear;
 }
 
 export async function listItems(
