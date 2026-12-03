@@ -11,14 +11,10 @@ import {
   Wallet,
   type LucideIcon,
 } from "lucide-react";
-import {
-  DateField,
-  TextField,
-} from "@/components/sections/RegistrationForm/fields";
+import { TextField } from "@/components/sections/RegistrationForm/fields";
 import { Chip } from "@/components/ui/display/chip";
 import { Button } from "@/components/ui/form/button";
 import { formatAmount } from "@/lib/payment";
-import { DATE_PICKER_YEARS_AHEAD } from "@/lib/shared/constant/datePicker";
 import { PROGRAM_FEE_FIELDS } from "@/lib/shared/constant/admissionSettings";
 import type {
   MoneyKey,
@@ -78,14 +74,8 @@ export function FeeCard({ state }: CardProps) {
 }
 
 export function DiscountCard({ state }: CardProps) {
-  const today = new Date();
-  const lastDay = new Date(
-    today.getFullYear() + DATE_PICKER_YEARS_AHEAD,
-    11,
-    31,
-  );
   return (
-    <SettingsCard title="Diskon & batas bayar" icon={Wallet}>
+    <SettingsCard title="Diskon" icon={Wallet}>
       <div className="grid gap-3 sm:grid-cols-2">
         <MoneyField
           state={state}
@@ -98,16 +88,6 @@ export function DiscountCard({ state }: CardProps) {
           label="Lulusan TK lain"
         />
       </div>
-      <DateField
-        id="payment-deadline"
-        label="Batas pembayaran uang masuk"
-        startMonth={today}
-        endMonth={lastDay}
-        minDate={today}
-        value={state.form.payment_deadline}
-        onChange={(value) => state.setField("payment_deadline", value)}
-        required
-      />
     </SettingsCard>
   );
 }
@@ -149,7 +129,7 @@ export function ContactCard({ state }: CardProps) {
       />
       <div className="space-y-2.5">
         <p className="text-sm font-medium text-ink-700">
-          CP di Surat Diterima<span className="ml-0.5 text-red-500">*</span>
+          CP Bag. Keuangan<span className="ml-0.5 text-red-500">*</span>
         </p>
         {state.form.letter_contacts.map((contact, index) => (
           <div key={index} className={contactBoxVariants()}>

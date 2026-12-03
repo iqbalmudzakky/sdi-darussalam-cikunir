@@ -1125,7 +1125,7 @@ diketik dua kali, tapi tetap bisa diubah.
 | K17 | Angka pendaftar dihitung per **tahun ajaran target**. Landing page = TA yang sedang dibuka. Statistik = rincian per TA target                                                           |
 | K18 | Peran akun diganti: Kepsek, Wakepsek, TU, Guru, Admin (dev)                                                                                                                             |
 | K19 | Nomor pendaftaran: urut per TA target, mis. `2728-001`                                                                                                                                  |
-| K20 | WA setelah form pendek ke **satu nomor CP PMB**. CP di Surat Diterima (bagian pembayaran uang masuk) berbeda dan di luar alur website — keduanya diatur kepsek                          |
+| K20 | WA setelah form pendek ke **satu nomor CP PMB**. CP Bag. Keuangan (bagian pembayaran uang masuk) berbeda dan di luar alur website — keduanya diatur kepsek                          |
 | K21 | Usia per 1 Juli: ≥ 6 tahun = Cukup. Di bawah 6 tahun = dengan persyaratan khusus; form menampilkan info dengan tombol WA ke CP PMB, form tetap bisa dikirim                             |
 | K22 | Nomor surat: `<urut>.09/PMB-SDI-DC/<bulan Romawi>/<tahun>`. `09` = nomor unit SDI Darussalam Cikunir di yayasan                                                                         |
 | K23 | PDF dibuat dengan `@react-pdf/renderer`                                                                                                                                                 |
@@ -1147,6 +1147,7 @@ diketik dua kali, tapi tetap bisa diubah.
 | K39 | Tidak Diterima memakai format Surat Keterangan yang sama: "TIDAK LULUS / Tidak Diterima", Hal "Keterangan tidak diterima sekolah", tanpa bagian pembayaran, rekening, catatan & contact |
 | K40 | Surat pernyataan tidak dikunci lunas: dicetak & ditandatangani di sekolah. Yang dikunci lunas hanya dokumen yang dikirim lewat WA (Profil Kesiapan, Surat Keterangan)                   |
 | K41 | Pendaftar bisa **dihapus permanen** (untuk data latihan guru), termasuk yang sudah lunas; peringatan "tidak bisa dikembalikan". Beda dengan Batal: hilang dari statistik (25 Nov 2026)  |
+| K42 | Batas bayar uang masuk = **7 hari setelah tanggal Surat Keterangan Diterima** (bisa diubah di surat). Surat pernyataan menulis "7 hari setelah dinyatakan diterima" (2 Des 2026)         |
 
 #### 11.2.1 Hasil observasi bukan penentu otomatis
 
@@ -1166,8 +1167,8 @@ Di Excel, "dimensi paling kuat" diambil dari skor mentah. Dimensi dengan indikat
 Saat surat pertama dibuat, isinya diambil dari data pendaftar. Setelah itu yang diubah di surat
 **hanya mengubah surat**. Alasannya: surat yang sudah dicetak dan ditandatangani tidak boleh
 berubah diam-diam saat biodata atau Pengaturan PMB diubah. Kalau ingin ikut data terbaru, ada tombol
-**"Gunakan Update Terbaru"** (nama tombol diputuskan 25 Nov 2026). Tombol ini hanya mengambil biaya & batas
-bayar terbaru dari Pengaturan PMB; isian lain yang sudah diubah tetap (diputuskan 26 Nov 2026).
+**"Gunakan Update Terbaru"** (nama tombol diputuskan 25 Nov 2026). Tombol ini hanya mengambil biaya
+terbaru dari Pengaturan PMB; isian lain yang sudah diubah tetap (diputuskan 26 Nov 2026).
 
 ---
 
@@ -1296,7 +1297,7 @@ pendaftar sudah ada lebih dulu. Kolom baru `recorded_by` (akun yang menandai lun
 | `admission_tests`         | `admission-test`     | Jadwal tes, pewawancara anak & ortu, pengingat terkirim, tanggal + catatan tes manual (pindahan) |
 | `observations`            | `observation`        | Tanggal, observer, catatan awal, rekomendasi                                                     |
 | `observation_scores`      | `observation`        | 56 baris: nomor indikator, skor 1–4, catatan                                                     |
-| `admission_settings`      | `admission-settings` | Satu baris: nominal per program, diskon, batas bayar, rekening, penanda tangan, CP PMB, CP surat |
+| `admission_settings`      | `admission-settings` | Satu baris: nominal per program, diskon, rekening, penanda tangan, CP PMB, CP Bag. Keuangan  |
 | `admission_letters`       | `admission-letter`   | Satu baris per pendaftar per jenis (`statement`, `decision`): salinan isi surat (jsonb)          |
 
 - **Daftar 56 indikator dan 9 dimensi disimpan di kode** (`modules/shared/constant`), bukan di
@@ -1304,7 +1305,7 @@ pendaftar sudah ada lebih dulu. Kolom baru `recorded_by` (akun yang menandai lun
   indikator.
 - **Token** disimpan sebagai hash, sama seperti token undangan admin.
 - **Dua jenis CP di `admission_settings`:** satu nomor **CP PMB** (tujuan WA setelah form pendek,
-  dan yang dihubungi bila usia di bawah 6 tahun), dan daftar **CP surat** ("Contact" di bawah
+  dan yang dihubungi bila usia di bawah 6 tahun), dan daftar **CP Bag. Keuangan** ("Contact" di bawah
   Surat Diterima, urusan pembayaran uang masuk).
 - **Usia per 1 Juli** tahun masuk dihitung di service (Excel: DATEDIF ke 1 Juli).
 
@@ -1438,7 +1439,7 @@ hitungan. Penyaringan data iseng cukup di Statistik admin (F19).
 - Kartu **Keputusan** muncul setelah Sudah Tes. Yang boleh memutuskan: izin `decide_admissions` (kepsek,
   wakepsek, admin) atau pewawancara anak/orang tua di jadwal. Domain `admission-decision` (tanpa tabel).
 - Diterima → Surat Keterangan Diterima terisi: nomor surat, nama, asal sekolah, kelas + program,
-  usia, batas bayar, rekening, penanda tangan, CP surat. Bisa diubah.
+  usia, batas bayar (K42), rekening, penanda tangan, CP Bag. Keuangan. Bisa diubah.
 - Nomor surat otomatis (K22): nomor urut naik per tahun surat, bisa diubah. Kode unit `09` dan
   `PMB-SDI-DC` tetap di kode.
 - Usia ditulis rapi "6 Tahun 7 Bulan (Cukup)" (tanda ";" dan ",." di Excel dianggap salah ketik, 25 Nov 2026) bila ≥ 6 tahun per 1 Juli; di bawahnya
@@ -1446,7 +1447,8 @@ hitungan. Penyaringan data iseng cukup di Statistik admin (F19).
 - Dikode 27 Nov 2026 (tahap 2b): halaman `/registrations/[id]/decision-letter`, baris `admission_letters`
   `kind = decision` + kolom `letter_year`/`letter_sequence` (nomor dobel di tahun yang sama ditolak). Diterima dan
   Tidak Diterima satu form; "Dinyatakan", Hal, dan bagian pembayaran mengikuti status saat PDF dibuat. "Gunakan Update
-  Terbaru" hanya mengambil batas bayar, rekening, dan CP surat dari Pengaturan PMB. K28: setelah surat dibuat, hasil hanya
+  Terbaru" hanya mengambil rekening dan CP Bag. Keuangan dari Pengaturan PMB, lalu menghitung ulang batas bayar (K42).
+  Tanggal surat diubah → batas bayar ikut dihitung ulang saat disimpan. K28: setelah surat dibuat, hasil hanya
   bisa diubah akun berizin `decide_admissions` (kepsek, wakepsek, admin).
 
 #### F17 — Dokumen untuk orang tua
@@ -1475,12 +1477,13 @@ hitungan. Penyaringan data iseng cukup di Statistik admin (F19).
 #### F18 — Pengaturan PMB (kepsek, wakepsek)
 
 - Halaman baru: nominal per program (uang awal tahun, iuran Juli), diskon lulusan TK Darussalam /
-  TK lain, batas pembayaran, rekening, nama penanda tangan, daftar CP.
+  TK lain, rekening, nama penanda tangan, daftar CP. Batas pembayaran dihapus 2 Des 2026 (K42); kolom
+  `payment_deadline` tidak dipakai lagi dan dibuang di PR 6.
 - Biaya pendaftaran tetap di halaman Pembayaran yang sekarang.
 - Dikode 25 Nov 2026: tabel `admission_settings` (domain `admission-settings`), izin `manage_pmb_settings`
   (kepsek, wakepsek, admin), simpan lewat `PUT /api/admission-settings`. **CP PMB pindah** dari WhatsApp
   Profil Sekolah ke sini dan dipakai semua WA pendaftaran (form pendek, info usia, data ganda, link
-  kedaluwarsa); saat migrasi diisi nomor Profil Sekolah. Nama penanda tangan dan CP surat diisi dari halaman.
+  kedaluwarsa); saat migrasi diisi nomor Profil Sekolah. Nama penanda tangan dan CP Bag. Keuangan diisi dari halaman.
 
 #### F19 — Statistik pendaftar
 

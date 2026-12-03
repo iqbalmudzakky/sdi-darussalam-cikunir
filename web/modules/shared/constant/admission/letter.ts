@@ -66,3 +66,7 @@ export const ENTRY_AGE_NOTE = {
 } as const;
 
 export const LETTER_NUMBER_PATTERN = /^(\d+)\..*\/(\d{4})$/;
+
+export const PAYMENT_DEADLINE_DAYS = 7;
+
+export const STATEMENT_PAYMENT_DEADLINE_TEXT = `${PAYMENT_DEADLINE_DAYS} hari setelah dinyatakan diterima`;

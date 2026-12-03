@@ -17,7 +17,6 @@ export type MoneyKey =
   | "other_discount";
 
 export type TextKey =
-  | "payment_deadline"
   | "bank_name"
   | "bank_account_number"
   | "bank_account_name"
@@ -41,7 +40,6 @@ export function useAdmissionSettings(initial: AdmissionSettings) {
     unggulan_july_fee: String(initial.unggulan_july_fee),
     darussalam_discount: String(initial.darussalam_discount),
     other_discount: String(initial.other_discount),
-    payment_deadline: initial.payment_deadline ?? "",
     bank_name: initial.bank_name,
     bank_account_number: initial.bank_account_number,
     bank_account_name: initial.bank_account_name,
