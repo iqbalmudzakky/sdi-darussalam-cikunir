@@ -348,27 +348,32 @@ async function findAccountForSsoUser(
   profile: ssoClient.SsoProfile,
 ): Promise<AdminSummary | null> {
   const isStaff = profile.type === SSO_STAFF_USER_TYPE;
-  const fullName = isStaff ? profile.name : null;
-
-  const linked = await findAccountBySsoUserId(profile.id);
-  const isNameCurrent = !fullName || fullName === linked?.full_name;
-  if (linked && isNameCurrent) return linked;
-
-  const staffResult = linked || !isStaff ? null : await ssoClient.fetchStaff();
+  const staffResult = isStaff ? await ssoClient.fetchStaff() : null;
   const staff = staffResult?.ok
     ? staffResult.staff.find((person) => person.id === profile.id)
     : undefined;
-  const unlinked = staff?.email
-    ? await findUnlinkedAccountByEmail(staff.email)
-    : null;
 
+  const linked = await findAccountBySsoUserId(profile.id);
+  const unlinked =
+    !linked && staff?.email
+      ? await findUnlinkedAccountByEmail(staff.email)
+      : null;
   const account = linked ?? unlinked;
   if (!account) return null;
+
+  const email =
+    staffResult?.ok === false ? account.email : (staff?.email ?? null);
+  const isCurrent =
+    account.sso_user_id === profile.id &&
+    account.full_name === profile.name &&
+    account.email === email;
+  if (isCurrent) return account;
 
   const link: SsoLink = {
     id: account.id,
     ssoUserId: profile.id,
-    fullName,
+    fullName: profile.name,
+    email,
   };
   return linkAccountToSso(link);
 }
