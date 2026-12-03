@@ -1150,6 +1150,7 @@ diketik dua kali, tapi tetap bisa diubah.
 | K42 | Batas bayar uang masuk = **7 hari setelah tanggal Surat Keterangan Diterima** (bisa diubah di surat). Surat pernyataan menulis "7 hari setelah dinyatakan diterima" (2 Des 2026)                                                                                                                |
 | K43 | Panitia masuk PMB pakai **akun SSO** (email atau username), satu akun untuk SSO, LMS, PMB. Peran PMB tetap diatur di halaman Akun; akun ditambah dengan memilih dari daftar guru & staf SSO, tanpa mengetik. Login password, undangan email, dan reset password PMB dihapus (F20, 2–3 Des 2026) |
 | K44 | Aplikasi HP menampilkan **angka ringkas pendaftar** (tanpa nama anak) per tahun pelajaran berjalan s.d. 2 tahun lagi, untuk pemilik akun PMB aktif. PMB menyediakan satu endpoint baca yang dicek dengan token SSO aplikasi (F21, 3 Des 2026)                                                   |
+| K45 | Aplikasi HP juga untuk **kerja panitia**, jadi nama anak dan kontak orang tua boleh tampil di HP (mengganti batas "tanpa nama anak" di K44; diputuskan pemilik 3 Des 2026). Hanya aksi singkat; isian panjang tetap di web (F22)                                                                |
 
 #### 11.2.1 Hasil observasi bukan penentu otomatis
 
@@ -1652,6 +1653,28 @@ endpoint tambahan untuk cek hak.
 `/auth/masuk` ke SSO staging): kepsek 200, guru tanpa akun PMB 403, token salah 401, preflight
 CORS dari origin staging aplikasi. User mengecek layar di aplikasi HP staging bersama tim mobile.
 
+#### F22 — Kerja panitia dari aplikasi HP (K45)
+
+Lanjutan F21, dikerjakan 3 Des 2026. Semua endpoint di bawah `/api/mobile/`, dicek sama seperti F21
+(`requireMobileUser` di `lib/auth/mobile.ts`: token SSO → akun PMB aktif → `SessionUser` yang sama dengan
+sesi web), jadi service dan aturan hak dipakai apa adanya.
+
+| Endpoint                               | Isi                                                                                                                  |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `GET /registration-summary`            | Ditambah `pending_follow_up` (pendaftar Baru) untuk lencana menu PMB                                                 |
+| `GET /test-reminders`                  | `{ groups }` = kartu "Jadwal hari ini & besok" dashboard (`admissionTestService.listReminders`)                       |
+| `GET /registrations`                   | Daftar pendaftar, query sama dengan dashboard (`parseListRegistrationsQuery`), termasuk `scope=mine` (Tugas saya)     |
+| `GET /registrations/[id]`              | Detail pendaftar, sama dengan dashboard (penanda `can_*` dipakai aplikasi untuk menampilkan tombol)                   |
+| `PATCH /registrations/[id]`            | Hanya `MOBILE_REGISTRATION_ACTIONS`: `send_form_link`, `send_documents`, `mark_reminded`, `mark_paid`, `toggle_document`, `schedule` (tombol Ambil). Aksi lain → 400 "Aksi ini hanya bisa dilakukan di website PMB." |
+
+- Handler PATCH dipindah dari route dashboard ke `app/api/registrations/[id]/actions.ts`
+  (`runRegistrationAction`) dan dipakai dua route, supaya aturan satu tempat.
+- CORS aplikasi kini `GET, PATCH, OPTIONS` dengan header `Authorization, Content-Type`.
+- Di aplikasi: menu **PMB** (lencana = pendaftar Baru) dengan tab Ringkasan, Jadwal tes (WA pengingat +
+  Sudah diingatkan), Pendaftar (cari, Semua/Tugas saya). Detail: kirim form lengkap & dokumen lewat WA,
+  Tandai lunas (Tunai/Transfer, no. kuitansi), centang berkas, Ambil sebagai penguji/pewawancara ortu bila
+  kosong. Observasi, surat, jadwal baru, keputusan, ubah data, dan hapus tetap di web.
+
 ---
 
 ### 11.7 Migrasi
@@ -1693,6 +1716,7 @@ di PR 6, setelah semua akun production tersambung ke SSO.
 | 6   | Statistik + buang nilai lama dari `CHECK`        | F19, 11.7          |
 | 7   | Login SSO & akun dari daftar guru (sebelum PR 6) | F20                |
 | 8   | Ringkasan pendaftar untuk aplikasi HP            | F21                |
+| 9   | Kerja panitia dari aplikasi HP                   | F22                |
 
 **Urutan sisa pekerjaan (24 Nov 2026, F7–F11 dan K24/K34/K36 sudah lolos uji staging):**
 

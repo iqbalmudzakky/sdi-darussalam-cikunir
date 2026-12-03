@@ -11,8 +11,8 @@ export function buildMobileCorsHeaders(request: Request): Headers {
   if (!allowedOrigins.includes(origin)) return headers;
 
   headers.set("Access-Control-Allow-Origin", origin);
-  headers.set("Access-Control-Allow-Methods", "GET, OPTIONS");
-  headers.set("Access-Control-Allow-Headers", "Authorization");
+  headers.set("Access-Control-Allow-Methods", "GET, PATCH, OPTIONS");
+  headers.set("Access-Control-Allow-Headers", "Authorization, Content-Type");
   headers.set("Access-Control-Max-Age", String(MOBILE_CORS_MAX_AGE_SECONDS));
   return headers;
 }

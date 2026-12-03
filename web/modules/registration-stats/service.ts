@@ -144,10 +144,12 @@ export async function getRegistrationSummary(
       academicYears.push(academicYear);
     }
 
-    const rows = await registrationService.listBreakdownCounts();
-    const yearStats = await withDbLogging("registrationStats.list", () =>
-      repository.list(),
-    );
+    // Angka lencana menu PMB di aplikasi HP: pendaftar Baru yang belum ditindaklanjuti (F22).
+    const [rows, yearStats, pendingFollowUp] = await Promise.all([
+      registrationService.listBreakdownCounts(),
+      withDbLogging("registrationStats.list", () => repository.list()),
+      registrationService.countPendingFollowUp(),
+    ]);
     const totalsByYear = new Map<string, Map<string, number>>();
     for (const row of rows) {
       const yearTotals =
@@ -182,6 +184,7 @@ export async function getRegistrationSummary(
     );
     const response: RegistrationSummaryResponse = {
       academic_years: yearsWithRegistrations,
+      pending_follow_up: pendingFollowUp,
       updated_at: now.toISOString(),
     };
     return response;

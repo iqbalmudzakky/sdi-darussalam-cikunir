@@ -166,6 +166,21 @@ export type ListRegistrationsQuery = z.infer<
   typeof ListRegistrationsQuerySchema
 >;
 
+// Query daftar pendaftar dari URL, dipakai route dashboard dan aplikasi HP.
+export function parseListRegistrationsQuery(searchParams: URLSearchParams) {
+  return ListRegistrationsQuerySchema.safeParse({
+    search: searchParams.get("search") ?? undefined,
+    statuses: searchParams.getAll("status"),
+    academic_year: searchParams.get("academic_year") ?? undefined,
+    program: searchParams.get("program") ?? undefined,
+    registration_type: searchParams.get("registration_type") ?? undefined,
+    scope: searchParams.get("scope") ?? undefined,
+    sort: searchParams.get("sort") ?? undefined,
+    limit: searchParams.get("limit") ?? undefined,
+    offset: searchParams.get("offset") ?? undefined,
+  });
+}
+
 export type RegistrationListItemResponse = {
   id: string;
   registration_number: string | null;

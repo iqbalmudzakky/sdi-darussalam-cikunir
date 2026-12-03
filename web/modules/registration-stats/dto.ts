@@ -63,5 +63,6 @@ export type YearRegistrationSummary = {
 
 export type RegistrationSummaryResponse = {
   academic_years: YearRegistrationSummary[];
+  pending_follow_up: number;
   updated_at: string;
 };
