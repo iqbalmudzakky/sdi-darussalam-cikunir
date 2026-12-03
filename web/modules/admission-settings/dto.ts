@@ -22,7 +22,6 @@ export const SaveAdmissionSettingsRequestSchema = z.object({
   unggulan_july_fee: AmountSchema,
   darussalam_discount: AmountSchema,
   other_discount: AmountSchema,
-  payment_deadline: z.iso.date("Batas pembayaran wajib diisi."),
   bank_name: TextSchema,
   bank_account_number: TextSchema,
   bank_account_name: TextSchema,
@@ -37,8 +36,8 @@ export const SaveAdmissionSettingsRequestSchema = z.object({
         phone: phoneNumber("No. WhatsApp CP"),
       }),
     )
-    .min(1, "Isi minimal satu CP di Surat Diterima.")
-    .max(5, "CP di Surat Diterima maksimal 5."),
+    .min(1, "Isi minimal satu CP Bag. Keuangan.")
+    .max(5, "CP Bag. Keuangan maksimal 5."),
 });
 
 export type SaveAdmissionSettingsRequest = z.infer<

@@ -6,29 +6,33 @@ import { AdminEmptyState } from "@/components/admin/shared/AdminEmptyState";
 import { AdminPageHeader } from "@/components/admin/shared/AdminPageHeader";
 import { ReadOnlyChip } from "@/components/admin/shared/ReadOnlyChip";
 import { Button } from "@/components/ui/form/button";
+import { useToast } from "@/hooks/useToast";
 import { AdminEditCard } from "./AdminEditCard";
-import { InviteAdminDialog } from "./InviteAdminDialog";
+import { AddAdminDialog } from "./AddAdminDialog";
 import {
   listAdmins,
-  inviteAdmin,
+  addAdmin,
   updateAdmin,
   deleteAdmin,
-  resendInvite,
 } from "@/lib/api/account/admins";
 import type {
+  AddAdminInput,
   AdminItem,
   AdminRole,
-  InviteAdminInput,
+  StaffOption,
   UpdateAdminInput,
 } from "@/types/account/Admin";
 
 export function AdminManagementView() {
+  const toast = useToast();
   const [items, setItems] = useState<AdminItem[]>([]);
   const [roleOptions, setRoleOptions] = useState<AdminRole[]>([]);
+  const [staffOptions, setStaffOptions] = useState<StaffOption[]>([]);
+  const [staffUnavailable, setStaffUnavailable] = useState(false);
   const [canManage, setCanManage] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
-  const [isInviteOpen, setIsInviteOpen] = useState(false);
+  const [isAddOpen, setIsAddOpen] = useState(false);
 
   useEffect(() => {
     loadAdmins();
@@ -39,6 +43,8 @@ export function AdminManagementView() {
       const data = await listAdmins();
       setItems(data.admins);
       setRoleOptions(data.role_options);
+      setStaffOptions(data.staff_options);
+      setStaffUnavailable(data.staff_unavailable);
       setCanManage(data.can_manage);
     } catch (error) {
       console.error("Failed to load admins:", error);
@@ -50,15 +56,21 @@ export function AdminManagementView() {
 
   const NETWORK_ERROR = "Gagal terhubung ke server. Periksa koneksi Anda.";
 
-  async function handleInvite(input: InviteAdminInput) {
+  function openAddDialog() {
+    if (staffUnavailable) {
+      toast.error("Daftar guru gagal dimuat", "Coba refresh halaman.");
+      return;
+    }
+    setIsAddOpen(true);
+  }
+
+  async function handleAdd(input: AddAdminInput) {
     try {
-      const result = await inviteAdmin(input);
-      if (result.ok) {
-        setItems((prev) => [...prev, result.admin]);
-      }
+      const result = await addAdmin(input);
+      if (result.ok) await loadAdmins();
       return result;
     } catch (error) {
-      console.error("Failed to invite admin:", error);
+      console.error("Failed to add admin:", error);
       return { ok: false as const, error: NETWORK_ERROR };
     }
   }
@@ -81,9 +93,7 @@ export function AdminManagementView() {
   async function handleDelete(id: string) {
     try {
       const result = await deleteAdmin(id);
-      if (result.ok) {
-        setItems((prev) => prev.filter((item) => item.id !== id));
-      }
+      if (result.ok) await loadAdmins();
       return result;
     } catch (error) {
       console.error("Failed to delete admin:", error);
@@ -91,57 +101,46 @@ export function AdminManagementView() {
     }
   }
 
-  async function handleResendInvite(id: string) {
-    try {
-      return await resendInvite(id);
-    } catch (error) {
-      console.error("Failed to resend invite:", error);
-      return { ok: false as const, error: NETWORK_ERROR };
-    }
-  }
+  const isReady = !isLoading && !loadError;
+  const addButton = (
+    <Button type="button" onClick={openAddDialog}>
+      <UserPlus />
+      Tambah
+    </Button>
+  );
+  const headerAction = canManage ? addButton : <ReadOnlyChip />;
 
   return (
     <div className="max-w-6xl mx-auto">
       <AdminPageHeader
         title="Akun"
-        count={isLoading || loadError ? undefined : items.length}
-        action={
-          isLoading || loadError ? undefined : canManage ? (
-            <Button type="button" onClick={() => setIsInviteOpen(true)}>
-              <UserPlus />
-              Undang
-            </Button>
-          ) : (
-            <ReadOnlyChip />
-          )
-        }
+        count={isReady ? items.length : undefined}
+        action={isReady ? headerAction : undefined}
       />
 
-      {isLoading ? (
+      {isLoading && (
         <div className="flex min-h-[40vh] items-center justify-center">
           <Loader2 className="h-6 w-6 animate-spin text-gray-400" />
         </div>
-      ) : loadError ? (
+      )}
+
+      {loadError && (
         <div className="rounded-xl border border-red-200 bg-red-50 px-5 py-4">
           <p className="text-sm font-medium text-red-700">
             Gagal memuat daftar akun. Coba refresh halaman.
           </p>
         </div>
-      ) : items.length === 0 ? (
+      )}
+
+      {isReady && items.length === 0 && (
         <AdminEmptyState
           icon={ShieldCheck}
           title="Belum ada akun lain"
-          description="Undang lewat email."
-          action={
-            canManage && (
-              <Button type="button" onClick={() => setIsInviteOpen(true)}>
-                <UserPlus />
-                Undang
-              </Button>
-            )
-          }
+          action={canManage && addButton}
         />
-      ) : (
+      )}
+
+      {isReady && items.length > 0 && (
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {items.map((item) => (
             <AdminEditCard
@@ -150,17 +149,17 @@ export function AdminManagementView() {
               roleOptions={roleOptions}
               onUpdate={handleUpdate}
               onDelete={handleDelete}
-              onResendInvite={handleResendInvite}
             />
           ))}
         </div>
       )}
 
-      <InviteAdminDialog
-        open={isInviteOpen}
-        onOpenChange={setIsInviteOpen}
+      <AddAdminDialog
+        open={isAddOpen}
+        onOpenChange={setIsAddOpen}
         roleOptions={roleOptions}
-        onSubmit={handleInvite}
+        staffOptions={staffOptions}
+        onSubmit={handleAdd}
       />
     </div>
   );

@@ -10,7 +10,6 @@ export type AdmissionSettingsRow = {
   unggulan_july_fee: number;
   darussalam_discount: number;
   other_discount: number;
-  payment_deadline: string | null;
   bank_name: string;
   bank_account_number: string;
   bank_account_name: string;
@@ -24,8 +23,7 @@ export type AdmissionSettingsRow = {
 
 export type SaveAdmissionSettingsInput = Omit<
   AdmissionSettingsRow,
-  "updated_at" | "payment_deadline"
+  "updated_at"
 > & {
-  payment_deadline: string;
   actorId: string;
 };

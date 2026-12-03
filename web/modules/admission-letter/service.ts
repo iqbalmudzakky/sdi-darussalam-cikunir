@@ -15,7 +15,9 @@ import {
   LETTER_NUMBER_CODE,
   LETTER_NUMBER_PATTERN,
   NUMBER_WORDS,
+  PAYMENT_DEADLINE_DAYS,
   ROMAN_NUMERALS,
+  STATEMENT_PAYMENT_DEADLINE_TEXT,
 } from "@/modules/shared/constant/admission/letter";
 import {
   DECIDED_STATUSES,
@@ -24,8 +26,10 @@ import {
 } from "@/modules/shared/constant/admission/registration";
 import { calculateEntryAge } from "@/modules/shared/date/entryAge";
 import { PARENT_OCCUPATION_LABEL } from "@/modules/shared/constant/admission/registrationForm";
-import { jakartaDateKey } from "@/modules/shared/date/jakartaDate";
-import { toLetterDate } from "@/modules/shared/date/letterDate";
+import {
+  addDaysToDateKey,
+  jakartaDateKey,
+} from "@/modules/shared/date/jakartaDate";
 import { formatRupiah } from "@/modules/shared/format/rupiah";
 import * as repository from "./repository";
 import type {
@@ -90,9 +94,7 @@ export async function getStatementView(
     registration_number: registration.registration_number,
     content,
     fee_rows: feeRows,
-    deadline_label: fees.payment_deadline
-      ? toLetterDate(fees.payment_deadline).dateLabel
-      : null,
+    deadline_label: STATEMENT_PAYMENT_DEADLINE_TEXT,
     is_saved: row !== null,
     download_url: `/api/documents?registration=${registrationId}&kind=statement`,
     can_edit: canEdit,
@@ -228,12 +230,22 @@ export async function saveDecisionLetter(
   }
 
   const isRefresh = request.action === "refresh_decision_letter";
+  const isNewDate = row?.content.letter_date !== letter.letter_date;
   const settings =
     isRefresh || !row ? await admissionSettingsService.getSettings() : null;
+  const submittedPayment: DecisionLetterContent["payment"] = {
+    ...letter.payment,
+    deadline: isNewDate
+      ? addDaysToDateKey(letter.letter_date, PAYMENT_DEADLINE_DAYS)
+      : letter.payment.deadline,
+  };
   const content: DecisionLetterContent = {
     ...letter,
     entry_year: row?.content.entry_year ?? toEntryYear(registration),
-    payment: settings && isRefresh ? toLetterPayment(settings) : letter.payment,
+    payment:
+      settings && isRefresh
+        ? toLetterPayment(settings, letter.letter_date)
+        : submittedPayment,
     contacts: settings?.letter_contacts ?? row?.content.contacts ?? [],
   };
   const saveInput: SaveDecisionLetterInput = {
@@ -318,7 +330,6 @@ function toStatementFees(settings: AdmissionSettingsRow): StatementFees {
     unggulan_july_fee: settings.unggulan_july_fee,
     darussalam_discount: settings.darussalam_discount,
     other_discount: settings.other_discount,
-    payment_deadline: settings.payment_deadline,
   };
   return fees;
 }
@@ -377,7 +388,7 @@ async function buildDecisionDraft(
         ? `${entryAge.years} Tahun ${entryAge.months} Bulan (${ageNote})`
         : "",
     },
-    payment: toLetterPayment(settings),
+    payment: toLetterPayment(settings, letterDate),
     signers: {
       principal_name: settings.principal_name,
       committee_chair_name: settings.committee_chair_name,
@@ -389,9 +400,10 @@ async function buildDecisionDraft(
 
 function toLetterPayment(
   settings: AdmissionSettingsRow,
+  letterDate: string,
 ): DecisionLetterContent["payment"] {
   const payment: DecisionLetterContent["payment"] = {
-    deadline: settings.payment_deadline ?? "",
+    deadline: addDaysToDateKey(letterDate, PAYMENT_DEADLINE_DAYS),
     bank_name: settings.bank_name,
     bank_account_number: settings.bank_account_number,
     bank_account_name: settings.bank_account_name,

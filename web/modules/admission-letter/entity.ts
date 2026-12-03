@@ -24,7 +24,6 @@ export type StatementFees = {
   unggulan_july_fee: number;
   darussalam_discount: number;
   other_discount: number;
-  payment_deadline: string | null;
 };
 
 export type StatementContent = {

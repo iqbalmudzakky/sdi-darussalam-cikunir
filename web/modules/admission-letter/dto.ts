@@ -68,7 +68,7 @@ export type StatementViewResponse = {
   registration_number: string | null;
   content: StatementContent;
   fee_rows: StatementFeeRow[];
-  deadline_label: string | null;
+  deadline_label: string;
   is_saved: boolean;
   can_edit: boolean;
   download_url: string;

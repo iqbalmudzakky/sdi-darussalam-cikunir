@@ -1,18 +1,10 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
-import { cva } from "class-variance-authority";
-import { AlertCircle, ArrowLeft, Eye, EyeOff, Loader2 } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/form/input";
 import { Label } from "@/components/ui/form/label";
-import type { LucideIcon } from "lucide-react";
 
 type AuthCardProps = {
   children: ReactNode;
-};
-
-type AuthIconProps = {
-  icon: LucideIcon;
-  tone: "brand" | "danger";
 };
 
 type PasswordInputProps = {
@@ -30,31 +22,11 @@ const cardClassName =
 const inputClassName =
   "h-11 rounded-lg px-3.5 focus-visible:border-brand-500 focus-visible:ring-brand-500/50";
 
-const authIconVariants = cva(
-  "flex h-[72px] w-[72px] items-center justify-center rounded-full",
-  {
-    variants: {
-      tone: {
-        brand: "bg-brand-100 text-brand-600",
-        danger: "bg-red-50 text-red-600",
-      },
-    },
-  },
-);
-
 export function AuthCard({ children }: AuthCardProps) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
       <div className={cardClassName}>{children}</div>
     </div>
-  );
-}
-
-export function AuthIcon({ icon: Icon, tone }: AuthIconProps) {
-  return (
-    <span className={authIconVariants({ tone })}>
-      <Icon className="h-9 w-9" />
-    </span>
   );
 }
 
@@ -102,27 +74,6 @@ export function PasswordInput({
         </button>
       </div>
     </div>
-  );
-}
-
-export function AuthError({ message }: { message: string }) {
-  return (
-    <p className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-[13px] font-semibold text-red-700">
-      <AlertCircle className="h-4 w-4 shrink-0 text-red-600" />
-      {message}
-    </p>
-  );
-}
-
-export function BackToLoginLink() {
-  return (
-    <Link
-      href="/masuk-sekolah"
-      className="inline-flex items-center justify-center gap-1.5 text-sm font-semibold text-brand-600 hover:underline"
-    >
-      <ArrowLeft className="h-4 w-4" />
-      Kembali ke login
-    </Link>
   );
 }
 

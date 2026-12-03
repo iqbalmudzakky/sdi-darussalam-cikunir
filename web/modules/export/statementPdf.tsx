@@ -16,7 +16,10 @@ import type {
   StatementFees,
   StatementParent,
 } from "@/modules/admission-letter/entity";
-import { SCHOOL_CITY } from "@/modules/shared/constant/admission/letter";
+import {
+  SCHOOL_CITY,
+  STATEMENT_PAYMENT_DEADLINE_TEXT,
+} from "@/modules/shared/constant/admission/letter";
 import { toLetterDate } from "@/modules/shared/date/letterDate";
 import { formatRupiah } from "@/modules/shared/format/rupiah";
 
@@ -269,9 +272,6 @@ function ProgramBlock({
   const total = yearly + july;
   const darussalamTotal = total - fees.darussalam_discount;
   const otherTotal = total - fees.other_discount;
-  const deadline = fees.payment_deadline
-    ? toLetterDate(fees.payment_deadline).dateLabel
-    : "-";
 
   return (
     <View wrap={false}>
@@ -294,8 +294,8 @@ function ProgramBlock({
           {formatRupiah(otherTotal)},-
         </Text>
         <Text>
-          dibayar paling lambat {deadline} dan tidak akan menarik kembali uang
-          tersebut apabila mengundurkan diri.
+          dibayar paling lambat {STATEMENT_PAYMENT_DEADLINE_TEXT} dan tidak akan
+          menarik kembali uang tersebut apabila mengundurkan diri.
         </Text>
       </View>
     </View>

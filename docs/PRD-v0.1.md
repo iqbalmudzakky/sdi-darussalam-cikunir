@@ -1104,49 +1104,51 @@ diketik dua kali, tapi tetap bisa diubah.
 
 ### 11.2 Keputusan yang Sudah Diambil
 
-| #   | Keputusan                                                                                                                                                                               |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| K1  | Tidak ada pembayaran sebelum form terkirim                                                                                                                                              |
-| K2  | Klik "Daftar" → pilih **PMB** atau **Siswa Pindahan**                                                                                                                                   |
-| K3  | Form pendek: nama anak, jenis kelamin, tanggal lahir, asal sekolah, program, tahun masuk, nama & no. WA orang tua, email (opsional). Pindahan ditambah **kelas tujuan** (2–6)           |
-| K4  | Program **Tahfizh / Unggulan** dipilih orang tua                                                                                                                                        |
-| K5  | Label di form: **Masuk tahun ajaran**. Pilihannya TA yang sedang dibuka sampai +5 (contoh sekarang: 2027/2028 – 2032/2033)                                                              |
-| K6  | Setelah kirim form pendek → langsung ke WhatsApp CP dengan pesan terisi                                                                                                                 |
-| K7  | Form lengkap lewat link khusus dari CP. Isian form pendek sudah terisi dan bisa diubah. Email wajib di sini                                                                             |
-| K8  | Tidak ada unggah berkas. Panitia mencentang berkas kertas yang sudah diterima (akta, KK, KTP ayah & ibu; rapor & NISN untuk pindahan)                                                   |
-| K9  | Jadwal tes cukup tanggal + jam yang dicatat CP. Tanpa sistem slot                                                                                                                       |
-| K10 | Pengingat: email otomatis H-1 ke orang tua + daftar "Jadwal hari ini & besok" di dashboard dengan tombol WA manual. Tanpa WA otomatis                                                   |
-| K11 | Pewawancara anak & pewawancara orang tua dipilih dari akun PMB. Guru boleh "Ambil" sendiri; kepsek/wakepsek boleh menugaskan siapa saja                                                 |
-| K12 | Biaya pendaftaran dibayar di sekolah saat tes: tunai/transfer (ditandai lunas) atau DOKU                                                                                                |
-| K13 | Profil Kesiapan & Surat Keterangan Diterima hanya bisa diunduh/dikirim **setelah biaya pendaftaran lunas**                                                                              |
-| K14 | Dokumen dikirim ke orang tua sebagai **link PDF lewat WA**, bukan lampiran (lampiran butuh WhatsApp Business API berbayar). Tombol "Unduh PDF" untuk dicetak                            |
-| K15 | Nominal surat pernyataan diatur dari website di halaman **Pengaturan PMB** oleh kepsek, wakepsek, dan admin (wakepsek ditambahkan 25 Nov 2026)                                          |
-| K16 | Pindahan: alur sama persis, **kecuali tes murid** — dikerjakan manual sesuai jenjang kelas, tanpa 56 indikator, jadi tanpa Profil Kesiapan                                              |
-| K17 | Angka pendaftar dihitung per **tahun ajaran target**. Landing page = TA yang sedang dibuka. Statistik = rincian per TA target                                                           |
-| K18 | Peran akun diganti: Kepsek, Wakepsek, TU, Guru, Admin (dev)                                                                                                                             |
-| K19 | Nomor pendaftaran: urut per TA target, mis. `2728-001`                                                                                                                                  |
-| K20 | WA setelah form pendek ke **satu nomor CP PMB**. CP di Surat Diterima (bagian pembayaran uang masuk) berbeda dan di luar alur website — keduanya diatur kepsek                          |
-| K21 | Usia per 1 Juli: ≥ 6 tahun = Cukup. Di bawah 6 tahun = dengan persyaratan khusus; form menampilkan info dengan tombol WA ke CP PMB, form tetap bisa dikirim                             |
-| K22 | Nomor surat: `<urut>.09/PMB-SDI-DC/<bulan Romawi>/<tahun>`. `09` = nomor unit SDI Darussalam Cikunir di yayasan                                                                         |
-| K23 | PDF dibuat dengan `@react-pdf/renderer`                                                                                                                                                 |
-| K24 | Input Pendaftar Manual tetap ada, diisi guru dengan **form lengkap** langsung                                                                                                           |
-| K25 | Nomor urut surat mulai dari 001 lagi tiap tahun kalender surat                                                                                                                          |
-| K26 | Nomor urut pendaftaran mulai dari 001 lagi untuk tiap TA target                                                                                                                         |
-| K27 | Terhitung **pendaftar** sejak **form pendek** masuk, semua status termasuk Batal (diubah kepsek 17 Nov 2026; sebelumnya: setelah form lengkap)                                          |
-| K28 | Hasil Diterima/Tidak Diterima bisa saling diganti selama Surat Keterangan Diterima belum dibuat. Setelah surat dibuat, hanya Kepsek, Wakepsek, dan Admin yang bisa mengubah             |
-| K29 | Batal bisa dibatalkan lewat **Aktifkan lagi**; status kembali ke posisi sebelum Batal                                                                                                   |
-| K30 | Isian form lengkap mengikuti sheet FORM BIODATA. Isian form lama di luar sheet tidak ditanyakan lagi (datanya tetap)                                                                    |
-| K31 | Ayah, ibu, wali cukup **tahun lahir**. Penghasilan dipilih dari **rentang** (Dapodik), bukan diketik                                                                                    |
-| K32 | NIS, no. seri ijazah, SKHUN, no. UN tidak ditanyakan (anak TK belum punya)                                                                                                              |
-| K33 | Link form lengkap berlaku **14 hari** sejak dikirim sampai PR 3, lalu sampai hari tes. Kirim ulang mematikan link lama                                                                  |
-| K34 | Input manual (K24): orang tua datang langsung, panitia isi form lengkap saat itu. Yang wajib hanya isian form pendek (K3); sisanya dan email boleh kosong, dilengkapi guru nanti        |
-| K35 | Rilis production setelah **satu alur PMB lengkap** (PR 2–5). Sempat dipercepat ke PR 2 + F11 (23 Nov), dibatalkan 24 Nov setelah tenggat dilonggarkan sekolah                           |
-| K36 | Panitia bisa **Ubah data** pendaftar dengan aturan K34 (program boleh kosong). Ganti TA = nomor baru di urutan TA itu. "Kirim form lengkap" hanya untuk pendaftar online                |
-| K37 | Jadwal tes **boleh diatur sebelum form lengkap diisi**. Link yang dikirim setelah ada jadwal berlaku sampai hari tes, dan pesan WA menyebut tanggal itu                                 |
-| K38 | Surat pernyataan & Surat Keterangan **persis format Excel sekolah** (surat pernyataan memuat dua program lengkap); sistem hanya mengisi datanya (25 Nov 2026)                           |
-| K39 | Tidak Diterima memakai format Surat Keterangan yang sama: "TIDAK LULUS / Tidak Diterima", Hal "Keterangan tidak diterima sekolah", tanpa bagian pembayaran, rekening, catatan & contact |
-| K40 | Surat pernyataan tidak dikunci lunas: dicetak & ditandatangani di sekolah. Yang dikunci lunas hanya dokumen yang dikirim lewat WA (Profil Kesiapan, Surat Keterangan)                   |
-| K41 | Pendaftar bisa **dihapus permanen** (untuk data latihan guru), termasuk yang sudah lunas; peringatan "tidak bisa dikembalikan". Beda dengan Batal: hilang dari statistik (25 Nov 2026)  |
+| #   | Keputusan                                                                                                                                                                                                                                                                                       |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| K1  | Tidak ada pembayaran sebelum form terkirim                                                                                                                                                                                                                                                      |
+| K2  | Klik "Daftar" → pilih **PMB** atau **Siswa Pindahan**                                                                                                                                                                                                                                           |
+| K3  | Form pendek: nama anak, jenis kelamin, tanggal lahir, asal sekolah, program, tahun masuk, nama & no. WA orang tua, email (opsional). Pindahan ditambah **kelas tujuan** (2–6)                                                                                                                   |
+| K4  | Program **Tahfizh / Unggulan** dipilih orang tua                                                                                                                                                                                                                                                |
+| K5  | Label di form: **Masuk tahun ajaran**. Pilihannya TA yang sedang dibuka sampai +5 (contoh sekarang: 2027/2028 – 2032/2033)                                                                                                                                                                      |
+| K6  | Setelah kirim form pendek → langsung ke WhatsApp CP dengan pesan terisi                                                                                                                                                                                                                         |
+| K7  | Form lengkap lewat link khusus dari CP. Isian form pendek sudah terisi dan bisa diubah. Email wajib di sini                                                                                                                                                                                     |
+| K8  | Tidak ada unggah berkas. Panitia mencentang berkas kertas yang sudah diterima (akta, KK, KTP ayah & ibu; rapor & NISN untuk pindahan)                                                                                                                                                           |
+| K9  | Jadwal tes cukup tanggal + jam yang dicatat CP. Tanpa sistem slot                                                                                                                                                                                                                               |
+| K10 | Pengingat: email otomatis H-1 ke orang tua + daftar "Jadwal hari ini & besok" di dashboard dengan tombol WA manual. Tanpa WA otomatis                                                                                                                                                           |
+| K11 | Pewawancara anak & pewawancara orang tua dipilih dari akun PMB. Guru boleh "Ambil" sendiri; kepsek/wakepsek boleh menugaskan siapa saja                                                                                                                                                         |
+| K12 | Biaya pendaftaran dibayar di sekolah saat tes: tunai/transfer (ditandai lunas) atau DOKU                                                                                                                                                                                                        |
+| K13 | Profil Kesiapan & Surat Keterangan Diterima hanya bisa diunduh/dikirim **setelah biaya pendaftaran lunas**                                                                                                                                                                                      |
+| K14 | Dokumen dikirim ke orang tua sebagai **link PDF lewat WA**, bukan lampiran (lampiran butuh WhatsApp Business API berbayar). Tombol "Unduh PDF" untuk dicetak                                                                                                                                    |
+| K15 | Nominal surat pernyataan diatur dari website di halaman **Pengaturan PMB** oleh kepsek, wakepsek, dan admin (wakepsek ditambahkan 25 Nov 2026)                                                                                                                                                  |
+| K16 | Pindahan: alur sama persis, **kecuali tes murid** — dikerjakan manual sesuai jenjang kelas, tanpa 56 indikator, jadi tanpa Profil Kesiapan                                                                                                                                                      |
+| K17 | Angka pendaftar dihitung per **tahun ajaran target**. Landing page = TA yang sedang dibuka. Statistik = rincian per TA target                                                                                                                                                                   |
+| K18 | Peran akun diganti: Kepsek, Wakepsek, TU, Guru, Admin (dev)                                                                                                                                                                                                                                     |
+| K19 | Nomor pendaftaran: urut per TA target, mis. `2728-001`                                                                                                                                                                                                                                          |
+| K20 | WA setelah form pendek ke **satu nomor CP PMB**. CP Bag. Keuangan (bagian pembayaran uang masuk) berbeda dan di luar alur website — keduanya diatur kepsek                                                                                                                                      |
+| K21 | Usia per 1 Juli: ≥ 6 tahun = Cukup. Di bawah 6 tahun = dengan persyaratan khusus; form menampilkan info dengan tombol WA ke CP PMB, form tetap bisa dikirim                                                                                                                                     |
+| K22 | Nomor surat: `<urut>.09/PMB-SDI-DC/<bulan Romawi>/<tahun>`. `09` = nomor unit SDI Darussalam Cikunir di yayasan                                                                                                                                                                                 |
+| K23 | PDF dibuat dengan `@react-pdf/renderer`                                                                                                                                                                                                                                                         |
+| K24 | Input Pendaftar Manual tetap ada, diisi guru dengan **form lengkap** langsung                                                                                                                                                                                                                   |
+| K25 | Nomor urut surat mulai dari 001 lagi tiap tahun kalender surat                                                                                                                                                                                                                                  |
+| K26 | Nomor urut pendaftaran mulai dari 001 lagi untuk tiap TA target                                                                                                                                                                                                                                 |
+| K27 | Terhitung **pendaftar** sejak **form pendek** masuk, semua status termasuk Batal (diubah kepsek 17 Nov 2026; sebelumnya: setelah form lengkap)                                                                                                                                                  |
+| K28 | Hasil Diterima/Tidak Diterima bisa saling diganti selama Surat Keterangan Diterima belum dibuat. Setelah surat dibuat, hanya Kepsek, Wakepsek, dan Admin yang bisa mengubah                                                                                                                     |
+| K29 | Batal bisa dibatalkan lewat **Aktifkan lagi**; status kembali ke posisi sebelum Batal                                                                                                                                                                                                           |
+| K30 | Isian form lengkap mengikuti sheet FORM BIODATA. Isian form lama di luar sheet tidak ditanyakan lagi (datanya tetap)                                                                                                                                                                            |
+| K31 | Ayah, ibu, wali cukup **tahun lahir**. Penghasilan dipilih dari **rentang** (Dapodik), bukan diketik                                                                                                                                                                                            |
+| K32 | NIS, no. seri ijazah, SKHUN, no. UN tidak ditanyakan (anak TK belum punya)                                                                                                                                                                                                                      |
+| K33 | Link form lengkap berlaku **14 hari** sejak dikirim sampai PR 3, lalu sampai hari tes. Kirim ulang mematikan link lama                                                                                                                                                                          |
+| K34 | Input manual (K24): orang tua datang langsung, panitia isi form lengkap saat itu. Yang wajib hanya isian form pendek (K3); sisanya dan email boleh kosong, dilengkapi guru nanti                                                                                                                |
+| K35 | Rilis production setelah **satu alur PMB lengkap** (PR 2–5). Sempat dipercepat ke PR 2 + F11 (23 Nov), dibatalkan 24 Nov setelah tenggat dilonggarkan sekolah                                                                                                                                   |
+| K36 | Panitia bisa **Ubah data** pendaftar dengan aturan K34 (program boleh kosong). Ganti TA = nomor baru di urutan TA itu. "Kirim form lengkap" hanya untuk pendaftar online                                                                                                                        |
+| K37 | Jadwal tes **boleh diatur sebelum form lengkap diisi**. Link yang dikirim setelah ada jadwal berlaku sampai hari tes, dan pesan WA menyebut tanggal itu                                                                                                                                         |
+| K38 | Surat pernyataan & Surat Keterangan **persis format Excel sekolah** (surat pernyataan memuat dua program lengkap); sistem hanya mengisi datanya (25 Nov 2026)                                                                                                                                   |
+| K39 | Tidak Diterima memakai format Surat Keterangan yang sama: "TIDAK LULUS / Tidak Diterima", Hal "Keterangan tidak diterima sekolah", tanpa bagian pembayaran, rekening, catatan & contact                                                                                                         |
+| K40 | Surat pernyataan tidak dikunci lunas: dicetak & ditandatangani di sekolah. Yang dikunci lunas hanya dokumen yang dikirim lewat WA (Profil Kesiapan, Surat Keterangan)                                                                                                                           |
+| K41 | Pendaftar bisa **dihapus permanen** (untuk data latihan guru), termasuk yang sudah lunas; peringatan "tidak bisa dikembalikan". Beda dengan Batal: hilang dari statistik (25 Nov 2026)                                                                                                          |
+| K42 | Batas bayar uang masuk = **7 hari setelah tanggal Surat Keterangan Diterima** (bisa diubah di surat). Surat pernyataan menulis "7 hari setelah dinyatakan diterima" (2 Des 2026)                                                                                                                |
+| K43 | Panitia masuk PMB pakai **akun SSO** (email atau username), satu akun untuk SSO, LMS, PMB. Peran PMB tetap diatur di halaman Akun; akun ditambah dengan memilih dari daftar guru & staf SSO, tanpa mengetik. Login password, undangan email, dan reset password PMB dihapus (F20, 2–3 Des 2026) |
 
 #### 11.2.1 Hasil observasi bukan penentu otomatis
 
@@ -1166,8 +1168,8 @@ Di Excel, "dimensi paling kuat" diambil dari skor mentah. Dimensi dengan indikat
 Saat surat pertama dibuat, isinya diambil dari data pendaftar. Setelah itu yang diubah di surat
 **hanya mengubah surat**. Alasannya: surat yang sudah dicetak dan ditandatangani tidak boleh
 berubah diam-diam saat biodata atau Pengaturan PMB diubah. Kalau ingin ikut data terbaru, ada tombol
-**"Gunakan Update Terbaru"** (nama tombol diputuskan 25 Nov 2026). Tombol ini hanya mengambil biaya & batas
-bayar terbaru dari Pengaturan PMB; isian lain yang sudah diubah tetap (diputuskan 26 Nov 2026).
+**"Gunakan Update Terbaru"** (nama tombol diputuskan 25 Nov 2026). Tombol ini hanya mengambil biaya
+terbaru dari Pengaturan PMB; isian lain yang sudah diubah tetap (diputuskan 26 Nov 2026).
 
 ---
 
@@ -1202,7 +1204,7 @@ Tiga penanda lain tampil sebagai chip ikon, terpisah dari status:
 | Hak                                  | Kepsek | Wakepsek | TU  | Guru                | Admin (dev) |
 | ------------------------------------ | ------ | -------- | --- | ------------------- | ----------- |
 | Lihat Akun & Pembayaran (Read Only)  | ✓      | ✓        |     |                     | ✓           |
-| Undang & ubah akun                   | ✓      | Guru/TU  |     |                     | ✓           |
+| Tambah & ubah akun                   | ✓      | Guru/TU  |     |                     | ✓           |
 | Atur nominal & isi tetap surat       | ✓      |          |     |                     | ✓           |
 | Tandai lunas biaya pendaftaran       | ✓      | ✓        |     |                     | ✓           |
 | Jadwal tes, "Ambil" pendaftar        | ✓      | ✓        | ✓   | ✓                   | ✓           |
@@ -1236,6 +1238,7 @@ Tiga penanda lain tampil sebagai chip ikon, terpisah dari status:
   bisa diturunkan, dinonaktifkan, atau dihapus, supaya halaman Akun selalu punya pengelola.
 - Halaman "Kelola Admin" berganti nama jadi **"Akun"**. Peran dipilih langsung di kartu akun dan
   di dialog undang (desain: halaman "Akun — Peran" di `docs/design/sdi-darussalam-cikunir.figcraft`).
+- Sejak F20 tidak ada password PMB; poin berikut hanya berlaku sebelum F20 rilis.
 - Setelah password baru disimpan lewat tautan reset (atau undangan), semua sesi lama akun itu
   dicabut. Perangkat lain keluar paling lambat saat token aksesnya habis (8 jam), karena token
   akses tidak dicek ke database. "Lupa password" sendiri tidak mengubah apa pun: password lama
@@ -1290,21 +1293,21 @@ pendaftar sudah ada lebih dulu. Kolom baru `recorded_by` (akun yang menandai lun
 
 #### 11.5.2 Tabel baru
 
-| Tabel                     | Domain               | Isi                                                                                              |
-| ------------------------- | -------------------- | ------------------------------------------------------------------------------------------------ |
-| `registration_links`      | `registration-link`  | Token link ortu (hash), kedaluwarsa; `kind` `form` (form lengkap) / `documents` (PDF)            |
-| `admission_tests`         | `admission-test`     | Jadwal tes, pewawancara anak & ortu, pengingat terkirim, tanggal + catatan tes manual (pindahan) |
-| `observations`            | `observation`        | Tanggal, observer, catatan awal, rekomendasi                                                     |
-| `observation_scores`      | `observation`        | 56 baris: nomor indikator, skor 1–4, catatan                                                     |
-| `admission_settings`      | `admission-settings` | Satu baris: nominal per program, diskon, batas bayar, rekening, penanda tangan, CP PMB, CP surat |
-| `admission_letters`       | `admission-letter`   | Satu baris per pendaftar per jenis (`statement`, `decision`): salinan isi surat (jsonb)          |
+| Tabel                | Domain               | Isi                                                                                              |
+| -------------------- | -------------------- | ------------------------------------------------------------------------------------------------ |
+| `registration_links` | `registration-link`  | Token link ortu (hash), kedaluwarsa; `kind` `form` (form lengkap) / `documents` (PDF)            |
+| `admission_tests`    | `admission-test`     | Jadwal tes, pewawancara anak & ortu, pengingat terkirim, tanggal + catatan tes manual (pindahan) |
+| `observations`       | `observation`        | Tanggal, observer, catatan awal, rekomendasi                                                     |
+| `observation_scores` | `observation`        | 56 baris: nomor indikator, skor 1–4, catatan                                                     |
+| `admission_settings` | `admission-settings` | Satu baris: nominal per program, diskon, rekening, penanda tangan, CP PMB, CP Bag. Keuangan      |
+| `admission_letters`  | `admission-letter`   | Satu baris per pendaftar per jenis (`statement`, `decision`): salinan isi surat (jsonb)          |
 
 - **Daftar 56 indikator dan 9 dimensi disimpan di kode** (`modules/shared/constant`), bukan di
   tabel. Isinya tetap dan berubah paling sekali setahun lewat rilis. Skor menyimpan nomor
   indikator.
 - **Token** disimpan sebagai hash, sama seperti token undangan admin.
 - **Dua jenis CP di `admission_settings`:** satu nomor **CP PMB** (tujuan WA setelah form pendek,
-  dan yang dihubungi bila usia di bawah 6 tahun), dan daftar **CP surat** ("Contact" di bawah
+  dan yang dihubungi bila usia di bawah 6 tahun), dan daftar **CP Bag. Keuangan** ("Contact" di bawah
   Surat Diterima, urusan pembayaran uang masuk).
 - **Usia per 1 Juli** tahun masuk dihitung di service (Excel: DATEDIF ke 1 Juli).
 
@@ -1364,9 +1367,7 @@ hitungan. Penyaringan data iseng cukup di Statistik admin (F19).
 - CP mengisi tanggal + jam → status Terjadwal.
 - Pewawancara anak & ortu: dropdown dengan kolom cari dari akun PMB; tombol **"Ambil"** untuk
   diri sendiri.
-- Nama pewawancara diambil dari SSO (endpoint daftar guru & staf, dicocokkan lewat email akun,
-  diputuskan 23 Nov 2026), tanpa kolom nama di PMB. Sampai endpoint SSO siap, yang tampil bagian
-  depan email.
+- Nama pewawancara = nama akun PMB, yang sejak F20 diperbarui dari SSO tiap login.
 - Dashboard: kartu **"Jadwal hari ini & besok"** dengan tombol WA pengingat per pendaftar dan
   tanda **Sudah diingatkan**. Setelah ditandai, pendaftar itu hilang dari daftar pengingat
   (dicatat siapa dan kapan).
@@ -1438,7 +1439,7 @@ hitungan. Penyaringan data iseng cukup di Statistik admin (F19).
 - Kartu **Keputusan** muncul setelah Sudah Tes. Yang boleh memutuskan: izin `decide_admissions` (kepsek,
   wakepsek, admin) atau pewawancara anak/orang tua di jadwal. Domain `admission-decision` (tanpa tabel).
 - Diterima → Surat Keterangan Diterima terisi: nomor surat, nama, asal sekolah, kelas + program,
-  usia, batas bayar, rekening, penanda tangan, CP surat. Bisa diubah.
+  usia, batas bayar (K42), rekening, penanda tangan, CP Bag. Keuangan. Bisa diubah.
 - Nomor surat otomatis (K22): nomor urut naik per tahun surat, bisa diubah. Kode unit `09` dan
   `PMB-SDI-DC` tetap di kode.
 - Usia ditulis rapi "6 Tahun 7 Bulan (Cukup)" (tanda ";" dan ",." di Excel dianggap salah ketik, 25 Nov 2026) bila ≥ 6 tahun per 1 Juli; di bawahnya
@@ -1446,7 +1447,8 @@ hitungan. Penyaringan data iseng cukup di Statistik admin (F19).
 - Dikode 27 Nov 2026 (tahap 2b): halaman `/registrations/[id]/decision-letter`, baris `admission_letters`
   `kind = decision` + kolom `letter_year`/`letter_sequence` (nomor dobel di tahun yang sama ditolak). Diterima dan
   Tidak Diterima satu form; "Dinyatakan", Hal, dan bagian pembayaran mengikuti status saat PDF dibuat. "Gunakan Update
-  Terbaru" hanya mengambil batas bayar, rekening, dan CP surat dari Pengaturan PMB. K28: setelah surat dibuat, hasil hanya
+  Terbaru" hanya mengambil rekening dan CP Bag. Keuangan dari Pengaturan PMB, lalu menghitung ulang batas bayar (K42).
+  Tanggal surat diubah → batas bayar ikut dihitung ulang saat disimpan. K28: setelah surat dibuat, hasil hanya
   bisa diubah akun berizin `decide_admissions` (kepsek, wakepsek, admin).
 
 #### F17 — Dokumen untuk orang tua
@@ -1466,7 +1468,7 @@ hitungan. Penyaringan data iseng cukup di Statistik admin (F19).
 #### F18a — Nama akun & tugas pewawancara (25 Nov 2026)
 
 - Akun PMB punya kolom **Nama**, diisi di halaman Akun. Semua tempat yang menampilkan pewawancara/observer
-  memakai nama ini; bila kosong, bagian depan email. Bila endpoint SSO siap, nama diambil dari SSO.
+  memakai nama ini; bila kosong, bagian depan email. Sejak F20 nama ikut SSO dan tidak diubah di PMB.
 - **Wakepsek** boleh mengundang & mengubah akun, **hanya peran Guru dan TU**.
 - Daftar Pendaftar punya saringan untuk pendaftar yang dipegang akun yang login (pewawancara anak atau
   orang tua): pilihan **Semua / Tugas saya**, chip peran **Observer** / **Wawancara ortu** + jadwal.
@@ -1475,12 +1477,13 @@ hitungan. Penyaringan data iseng cukup di Statistik admin (F19).
 #### F18 — Pengaturan PMB (kepsek, wakepsek)
 
 - Halaman baru: nominal per program (uang awal tahun, iuran Juli), diskon lulusan TK Darussalam /
-  TK lain, batas pembayaran, rekening, nama penanda tangan, daftar CP.
+  TK lain, rekening, nama penanda tangan, daftar CP. Batas pembayaran dihapus 2 Des 2026 (K42); kolom
+  `payment_deadline` tidak dipakai lagi dan dibuang di PR 6.
 - Biaya pendaftaran tetap di halaman Pembayaran yang sekarang.
 - Dikode 25 Nov 2026: tabel `admission_settings` (domain `admission-settings`), izin `manage_pmb_settings`
   (kepsek, wakepsek, admin), simpan lewat `PUT /api/admission-settings`. **CP PMB pindah** dari WhatsApp
   Profil Sekolah ke sini dan dipakai semua WA pendaftaran (form pendek, info usia, data ganda, link
-  kedaluwarsa); saat migrasi diisi nomor Profil Sekolah. Nama penanda tangan dan CP surat diisi dari halaman.
+  kedaluwarsa); saat migrasi diisi nomor Profil Sekolah. Nama penanda tangan dan CP Bag. Keuangan diisi dari halaman.
 
 #### F19 — Statistik pendaftar
 
@@ -1488,6 +1491,89 @@ hitungan. Penyaringan data iseng cukup di Statistik admin (F19).
   per program, PMB/Pindahan, online/offline.
 - Didesain dulu di FigCraft (HP, tablet, desktop) sebelum dikodekan. Data harus cepat dibaca:
   angka utama besar, perbandingan dengan bar, bukan tabel panjang.
+
+#### F20 — Login SSO & akun dari daftar guru (K43)
+
+Desain disetujui 3 Des 2026: halaman "Akun — Login SSO" di `docs/design/sdi-darussalam-cikunir.figcraft`.
+
+**Layar masuk (`/masuk-sekolah`)**
+
+- Isian **Email / username** dan password. Di bawahnya tulisan "Lupa password? Hubungi Kepala
+  Sekolah" tanpa tautan (SSO belum punya reset password sendiri).
+- Login gagal tampil sebagai **toast**, bukan kotak di kartu.
+
+**Alur login (service `auth`, lewat `modules/sso/client.ts`)**
+
+1. `POST {SSO}/api/v1/auth/masuk` `{identitas, kredensial, nama_perangkat: "PMB"}`.
+2. `GET {SSO}/api/v1/saya` dengan token itu → `id`, `nama`, `tipe`.
+3. `POST {SSO}/api/v1/auth/keluar` dengan token itu, **selalu** (juga saat langkah 2 gagal). PMB
+   tidak menyimpan token SSO.
+4. Tolak `tipe` `siswa` dan `orang_tua`. Yang diterima: `guru` dan `super_admin`.
+5. Cari akun PMB lewat `admin_users.sso_user_id`. Kalau belum ada dan `tipe` `guru`: ambil daftar
+   staf, cari email orang itu, lalu sambungkan ke akun PMB lama yang emailnya sama dan
+   `sso_user_id`-nya masih kosong (sekali saja; akun berstatus Diundang ikut jadi aktif).
+6. Akun tidak ada atau nonaktif → ditolak. `tipe` `guru`: nama akun diperbarui dari `nama` SSO.
+7. Sesi PMB dibuat seperti sekarang (token akses 8 jam + refresh token).
+
+| Jawaban SSO                                          | Pesan toast                                         |
+| ---------------------------------------------------- | --------------------------------------------------- |
+| 422 di `/auth/masuk`, 401 di `/saya`, `tipe` ditolak | Email/username atau password salah                  |
+| 429 (`Retry-After`)                                  | Terlalu banyak percobaan. Coba lagi {n} menit lagi  |
+| Akun PMB tidak ada / nonaktif                        | Akun belum terdaftar di PMB. Hubungi Kepala Sekolah |
+| SSO tidak bisa dihubungi / 5xx                       | Gagal masuk. Coba lagi sebentar lagi                |
+
+- Pembatas per IP di `login_attempts` tetap (melindungi SSO dari tebak password). Kolom `email`
+  di tabel itu sekarang berisi identitas yang diketik; namanya tidak diganti supaya container lama
+  aman (6.3).
+
+**Cek masih aktif**
+
+- Saat sesi diperbarui (setiap halaman dashboard dimuat), PMB memastikan orang itu masih
+  `aktif: true` di daftar staf. Kalau tidak ada atau `aktif: false`, sesi dicabut dan ia keluar.
+- Akun yang belum tersambung SSO (`sso_user_id` kosong, sesi dari login password lama) juga
+  dikeluarkan saat sesi diperbarui, supaya semua orang masuk ulang lewat SSO.
+- Daftar staf diambil sekali lalu disimpan di memori server **5 menit**, dipakai bersama untuk
+  semua pembaruan sesi dan dialog tambah akun dalam rentang itu (saran tim SSO; batas grup PMB
+  60 panggilan/menit).
+- Akun peran **Admin tidak dicek** ke daftar staf: akun `super_admin` SSO tidak ada di daftar itu.
+  Admin cukup dicek saat login.
+- SSO tidak bisa dihubungi saat pembaruan → sesi tetap jalan, error dicatat. Orang tidak
+  dikeluarkan karena gangguan SSO.
+
+**Halaman Akun**
+
+- Tombol **Tambah** → dialog: dropdown nama guru & staf dengan kolom cari, lalu pilih peran →
+  konfirmasi → simpan. Isi dropdown: daftar staf yang `aktif: true` dan belum punya akun PMB.
+  `peran` SSO tidak dipakai sebagai syarat tampil.
+- Server mengambil `nama` dan `email` dari daftar staf (bukan dari isian browser) dan menyimpan
+  `sso_user_id`. Kalau sudah ada akun PMB lama dengan email yang sama dan belum tersambung,
+  akun itu yang disambungkan dan perannya diganti, bukan dibuat baru.
+- Akun langsung aktif. Tombol kirim ulang undangan dan ubah nama dihapus; nama mengikuti SSO.
+  Akun lama berstatus **Diundang** tetap tampil apa adanya sampai tersambung (jadi aktif).
+- Bila daftar staf gagal dimuat, tombol Tambah memunculkan toast "Daftar guru gagal dimuat".
+- Aturan peran tetap seperti 11.4 (wakepsek hanya Guru/TU, Admin hanya oleh Admin, pengelola
+  terakhir tidak bisa diturunkan).
+
+**Endpoint (tidak ada yang baru)**
+
+| Endpoint                 | Perubahan                                                                                                                                                                                      |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/auth/login`   | Body `{identity, password}`; diteruskan ke SSO                                                                                                                                                 |
+| `POST /api/auth/refresh` | Ditambah cek masih aktif (kecuali Admin)                                                                                                                                                       |
+| `GET /api/admins`        | Ditambah `staff_options` `[{sso_user_id, name, email, role_label}]` untuk yang boleh mengelola; `staff_unavailable: true` bila SSO gagal                                                       |
+| `POST /api/admins`       | Body `{sso_user_id, role}`                                                                                                                                                                     |
+| `PATCH /api/admins/[id]` | Tanpa `full_name`                                                                                                                                                                              |
+| Dihapus                  | `/api/auth/accept-invite`, `/api/auth/forgot-password`, `/api/auth/reset-password`, `/api/admins/[id]/resend-invite`, halaman `/invite/[token]`, `/forgot-password`, `/reset-password/[token]` |
+
+**Akun yang sudah ada**
+
+- Guru/kepsek: tersambung otomatis lewat email saat login SSO pertama (alur login langkah 5), atau
+  saat dipilih di dialog Tambah.
+- Admin (developer): akun `super_admin` SSO, tidak ada di daftar staf. Id SSO-nya disambungkan
+  sekali lewat SQL di staging dan production (seperti peran Admin pertama di 11.4).
+
+**Uji (11.8.1).** Agent menguji lewat API staging dengan akun uji SSO staging (kepsek, guru,
+dan satu akun yang belum terdaftar di PMB). User mengecek layar masuk, toast, dan dialog Tambah.
 
 ---
 
@@ -1512,18 +1598,23 @@ yang selesai setelah F8 rilis.
 tersimpan) yang masih `pending` dibiarkan bisa selesai sampai kedaluwarsa. Jalur
 `settleAsRegistration` baru dihapus di PR berikutnya.
 
+**Login SSO (F20):** `admin_users.sso_user_id bigint UNIQUE` (boleh kosong) ditambah langsung.
+`password_hash`, tabel `admin_action_tokens`, dan nilai `invited` di `CHECK` status baru dibuang
+di PR 6, setelah semua akun production tersambung ke SSO.
+
 ---
 
 ### 11.8 Tahapan Pengerjaan
 
-| PR  | Isi                                        | Fitur              |
-| --- | ------------------------------------------ | ------------------ |
-| 1   | Peran baru                                 | F7                 |
-| 2   | Form pendek, WA, form lengkap, status baru | F8, F9, F10        |
-| 3   | Jadwal, pewawancara, pengingat, pembayaran | F11, F12           |
-| 4   | Observasi, tes manual, Profil Kesiapan     | F13, F14           |
-| 5   | Surat-surat, PDF, pengaturan PMB           | F15, F16, F17, F18 |
-| 6   | Statistik + buang nilai lama dari `CHECK`  | F19, 11.7          |
+| PR  | Isi                                              | Fitur              |
+| --- | ------------------------------------------------ | ------------------ |
+| 1   | Peran baru                                       | F7                 |
+| 2   | Form pendek, WA, form lengkap, status baru       | F8, F9, F10        |
+| 3   | Jadwal, pewawancara, pengingat, pembayaran       | F11, F12           |
+| 4   | Observasi, tes manual, Profil Kesiapan           | F13, F14           |
+| 5   | Surat-surat, PDF, pengaturan PMB                 | F15, F16, F17, F18 |
+| 6   | Statistik + buang nilai lama dari `CHECK`        | F19, 11.7          |
+| 7   | Login SSO & akun dari daftar guru (sebelum PR 6) | F20                |
 
 **Urutan sisa pekerjaan (24 Nov 2026, F7–F11 dan K24/K34/K36 sudah lolos uji staging):**
 
@@ -1531,11 +1622,12 @@ tersimpan) yang masih `pending` dibiarkan bisa selesai sampai kedaluwarsa. Jalur
 2. F12 pembayaran + email pengingat H-1 (F11, butuh cron infra).
 3. F13–F14 observasi & tes manual (dikode 24 Nov 2026, menunggu uji).
 4. F15–F18 surat, PDF, pengaturan PMB.
-5. Nama pewawancara dari SSO (F11): menunggu endpoint daftar guru & staf dari pemilik SSO; disambungkan
-   begitu siap.
-6. Satu akun SSO–LMS–PMB (bab 12): setelah fitur wawancara selesai.
+5. Nama pewawancara dari SSO (F11): ikut F20, karena nama akun diperbarui dari SSO tiap login.
+6. Satu akun SSO–LMS–PMB: jadi F20 (PR 7), didahulukan 2 Des 2026 sebelum PR 6. Rilis production
+   setelah endpoint staf SSO rilis di production.
 
-Setiap PR: **kode → review → deploy staging → uji → deploy production**, dengan aturan rilis:
+Setiap PR: **kode → review → deploy staging → uji API (agent) → uji tampilan (user) → deploy
+production**, dengan aturan rilis:
 
 - **PR 1 rilis sendiri ke production.** Tidak mengubah alur pendaftar, dan peran baru perlu
   dicoba di production sebelum alur baru bergantung padanya.
@@ -1549,6 +1641,28 @@ Setiap PR: **kode → review → deploy staging → uji → deploy production**,
 - Layar baru (form pendek, detail pendaftar, observasi, surat, statistik) didesain dulu di
   FigCraft per PR, disetujui, baru dikodekan.
 
+#### 11.8.1 Cara uji (sejak 3 Des 2026)
+
+Uji E2E dibagi dua supaya cepat. Agent menguji semua yang bisa lewat API. User hanya menguji yang
+harus dilihat di layar.
+
+| Langkah         | Siapa | Isi                                                                                                                                                                      |
+| --------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1. Uji API      | Agent | Panggil API staging dengan akun di `docs/STAGING-CREDENTIALS.md`: alur status, hak akses per peran, simpan data, link WA & token, PDF (status dan isi teks), pesan error |
+| 2. Cek data     | Agent | `SELECT` ke database staging untuk memastikan isi tabel benar                                                                                                            |
+| 3. Lapor        | Agent | Hasil dalam tabel (skenario → hasil). Yang gagal diperbaiki dulu, lalu diuji ulang                                                                                       |
+| 4. Uji tampilan | User  | Hanya yang tidak bisa lewat API: tampilan HP/tablet/desktop, PDF dilihat, WhatsApp terbuka, email masuk, login di browser. Langkah bernomor, dijawab per nomor           |
+
+Aturan:
+
+- Data uji dibuat lewat API, bukan disisipkan ke database. Pakai nama dummy, bukan data anak asli.
+  Sebelum membuat, agent menyebutkan data apa yang akan dibuat.
+- Tidak ada endpoint khusus uji.
+- Production tidak diuji lewat API yang menulis data. Setelah rilis, agent hanya membaca log dan
+  `SELECT`.
+- Hak akses per peran butuh akun staging untuk tiap peran (kepsek, wakepsek, guru). Sebelum login SSO
+  berjalan, akun itu dibuat di PMB staging. Sesudahnya, pakai akun uji SSO staging.
+
 ---
 
 ### 11.9 Butuh Pihak Lain
@@ -1557,6 +1671,9 @@ Setiap PR: **kode → review → deploy staging → uji → deploy production**,
   route-nya siap.
 - **Library PDF baru:** `@react-pdf/renderer` (K23). Berjalan di Node biasa, tanpa browser
   headless, jadi ringan untuk server.
+- **SSO (F20):** `GET /api/v1/pmb/sekolah/{npsn}/staf` sudah di staging (3 Des 2026); production
+  menunggu jadwal pemilik SSO. `/auth/masuk`, `/saya`, `/auth/keluar` sudah ada. Tanpa env baru
+  (`SSO_BASE_URL`, `SSO_PMB_TOKEN` sudah terpasang).
 
 ---
 
@@ -1598,21 +1715,19 @@ Dicatat supaya tidak diselundupkan ke pekerjaan yang sedang berjalan.
 
 **Alur pendaftaran (bab 11):**
 
-- Nama tampilan akun: sapaan dashboard ("Halo, sutoyomim7012") sekarang diambil dari bagian depan
-  email. Butuh kolom nama di `admin_users` yang diisi saat undang dan bisa diubah (diminta 17 Nov 2026)
+- ~~Nama tampilan akun~~: selesai lewat kolom nama (F18a), lalu ikut SSO (F20)
 - Halaman Event dikonsep ulang seperti blog (permintaan kepsek 17 Nov 2026). Dikerjakan setelah
   alur pendaftaran baru selesai; referensi desain dari project Google Stitch milik pemilik repo,
   tema disesuaikan dengan hijau PMB
 - WhatsApp otomatis (pengingat & dokumen) lewat WhatsApp Business API
 - Sistem slot jadwal tes
-- **Login panitia pakai akun SSO** (diusulkan 23 Nov 2026), dikerjakan setelah F12–F17 rilis.
+- ~~**Login panitia pakai akun SSO**~~ → jadi F20 (3 Des 2026). Catatan lama: diusulkan 23 Nov 2026, dikerjakan setelah F12–F17 rilis.
   Kepsek/wakepsek memilih orang dari daftar guru & staf SSO lalu memberi peran PMB; yang dipilih
   masuk dengan akun sekolah yang sama dengan LMS, tanpa email aktivasi. Butuh dari pemilik SSO:
   PMB terdaftar sebagai aplikasi login SSO dan endpoint daftar guru & staf. Akun panitia lama
   dicocokkan lewat email. Pesan ke SSO disiapkan saat mulai dikerjakan.
   **Keputusan 25 Nov 2026:** sampai launching tetap akun PMB terpisah; dibahas dulu dengan sekolah.
   Untuk memudahkan peralihan, guru diminta memakai **email & password yang sama dengan SSO**.
-- **Guru mengubah profil (nama) sendiri** (diminta 25 Nov 2026). Sementara nama diisi kepsek/wakepsek di
-  halaman Akun
+- ~~**Guru mengubah profil (nama) sendiri**~~ (diminta 25 Nov 2026): nama ikut SSO sejak F20, diubah di SSO
 - QR pembayaran DOKU di layar
 - Daftar indikator observasi bisa diubah dari website

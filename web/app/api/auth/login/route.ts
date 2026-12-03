@@ -2,7 +2,11 @@ import { NextResponse } from "next/server";
 import * as authService from "@/modules/auth/service";
 import { LoginRequestSchema } from "@/modules/auth/dto";
 import { getClientIp } from "@/modules/shared/web/clientIp";
-import { LOGIN_RATE_LIMIT_WINDOW_MINUTES } from "@/modules/shared/constant/account/auth";
+import {
+  LOGIN_FAILURE_MESSAGE,
+  LOGIN_FAILURE_STATUS,
+  LOGIN_RATE_LIMIT_WINDOW_MINUTES,
+} from "@/modules/shared/constant/account/auth";
 import { setAuthCookies } from "@/lib/auth/cookies";
 
 export async function POST(request: Request) {
@@ -19,17 +23,15 @@ export async function POST(request: Request) {
     const ipAddress = getClientIp(request);
     const result = await authService.login(parsed.data, ipAddress);
     if (!result.ok) {
-      if (result.reason === "rate_limited") {
-        return NextResponse.json(
-          {
-            error: `Terlalu banyak percobaan masuk. Coba lagi ${LOGIN_RATE_LIMIT_WINDOW_MINUTES} menit lagi.`,
-          },
-          { status: 429 },
-        );
-      }
+      const retryAfterMinutes =
+        result.retryAfterMinutes ?? LOGIN_RATE_LIMIT_WINDOW_MINUTES;
+      const message =
+        result.reason === "rate_limited"
+          ? `Terlalu banyak percobaan. Coba lagi ${retryAfterMinutes} menit lagi.`
+          : LOGIN_FAILURE_MESSAGE[result.reason];
       return NextResponse.json(
-        { error: "Email atau password salah." },
-        { status: 401 },
+        { error: message },
+        { status: LOGIN_FAILURE_STATUS[result.reason] },
       );
     }
 
@@ -40,6 +42,6 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     console.error("POST /api/auth/login failed:", error);
-    return NextResponse.json({ error: "Gagal login." }, { status: 500 });
+    return NextResponse.json({ error: "Gagal masuk." }, { status: 500 });
   }
 }
