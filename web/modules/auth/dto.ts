@@ -5,8 +5,11 @@ import type { LoginFailureReason } from "@/modules/shared/constant/account/auth"
 export type { LoginFailureReason };
 
 export const LoginRequestSchema = z.object({
-  identity: z.string().trim().min(1, "Email atau username wajib diisi."),
-  password: z.string().min(1, "Password wajib diisi."),
+  identity: z
+    .string("Email atau username wajib diisi.")
+    .trim()
+    .min(1, "Email atau username wajib diisi."),
+  password: z.string("Password wajib diisi.").min(1, "Password wajib diisi."),
 });
 
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
