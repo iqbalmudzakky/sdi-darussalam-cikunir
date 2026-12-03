@@ -93,9 +93,7 @@ export function AdminManagementView() {
   async function handleDelete(id: string) {
     try {
       const result = await deleteAdmin(id);
-      if (result.ok) {
-        setItems((prev) => prev.filter((item) => item.id !== id));
-      }
+      if (result.ok) await loadAdmins();
       return result;
     } catch (error) {
       console.error("Failed to delete admin:", error);
