@@ -15,8 +15,8 @@ import {
   Send,
 } from "lucide-react";
 import { RegistrationFlowSteps } from "@/components/sections/RegistrationForm/RegistrationFlowSteps";
-import { useFullRegistrationForm } from "@/hooks/useFullRegistrationForm";
-import { useToast } from "@/hooks/useToast";
+import { useFullRegistrationForm } from "@/hooks/registration/useFullRegistrationForm";
+import { useToast } from "@/hooks/shared/useToast";
 import type {
   FullFormStep,
   FullRegistrationFormInput,

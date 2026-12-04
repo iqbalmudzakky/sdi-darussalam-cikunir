@@ -1,4 +1,4 @@
-import type { useRegions } from "@/hooks/useRegions";
+import type { useRegions } from "@/hooks/registration/useRegions";
 
 export type Region = {
   code: string;

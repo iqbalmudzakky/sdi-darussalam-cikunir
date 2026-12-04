@@ -6,7 +6,9 @@ import type {
 
 export async function get(): Promise<AdmissionSettingsRow | null> {
   const rows = await sql.unsafe<AdmissionSettingsRow[]>(
-    `SELECT tahfizh_yearly_fee, tahfizh_july_fee, unggulan_yearly_fee,
+    `SELECT registration_fee, registration_opens_on::text,
+            registration_closes_on::text, registration_always_open,
+            tahfizh_yearly_fee, tahfizh_july_fee, unggulan_yearly_fee,
             unggulan_july_fee, darussalam_discount, other_discount,
             bank_name, bank_account_number, bank_account_name, principal_name,
             committee_chair_name, director_name, pmb_contact_phone,
@@ -28,7 +30,10 @@ export async function update(input: SaveAdmissionSettingsInput): Promise<void> {
          bank_account_name = $9, principal_name = $10,
          committee_chair_name = $11, director_name = $12,
          pmb_contact_phone = $13, letter_contacts = $14::text::jsonb,
-         updated_by = $15, updated_at = now()
+         updated_by = $15, registration_fee = $16,
+         registration_opens_on = CASE WHEN $19 THEN registration_opens_on ELSE $17::date END,
+         registration_closes_on = CASE WHEN $19 THEN registration_closes_on ELSE $18::date END,
+         registration_always_open = $19, updated_at = now()
      WHERE singleton_guard`,
     [
       input.tahfizh_yearly_fee,
@@ -46,6 +51,10 @@ export async function update(input: SaveAdmissionSettingsInput): Promise<void> {
       input.pmb_contact_phone,
       contactsJson,
       input.actorId,
+      input.registration_fee,
+      input.registration_opens_on,
+      input.registration_closes_on,
+      input.registration_always_open,
     ],
   );
 }

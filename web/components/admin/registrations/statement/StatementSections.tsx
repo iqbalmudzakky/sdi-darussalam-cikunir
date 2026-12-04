@@ -8,7 +8,7 @@ import {
   FormSection,
   TextField,
 } from "@/components/sections/RegistrationForm/fields";
-import type { useStatementForm } from "@/hooks/useStatementForm";
+import type { useStatementForm } from "@/hooks/registration/useStatementForm";
 import {
   MOTHER_ADDRESS_OPTIONS,
   STATEMENT_ADDRESS_FIELDS,

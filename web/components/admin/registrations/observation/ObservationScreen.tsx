@@ -5,7 +5,7 @@ import Link from "next/link";
 import { cva } from "class-variance-authority";
 import { ArrowLeft, ArrowRight, Check, Info, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/form/button";
-import { useObservation } from "@/hooks/useObservation";
+import { useObservation } from "@/hooks/registration/useObservation";
 import type { ObservationView } from "@/types/registration/Registration";
 import { DimensionCard } from "./DimensionCard";
 import { MissingIndicatorsNotice } from "./MissingIndicatorsNotice";

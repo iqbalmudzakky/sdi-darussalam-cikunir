@@ -9,7 +9,15 @@ export async function getAdmissionSettings(): Promise<AdmissionSettingsResponse 
   if (!user) return null;
 
   try {
-    return await admissionSettingsService.getSettings();
+    const settings = await admissionSettingsService.getSettings();
+    const dokuEstimates = admissionSettingsService.getDokuEstimates(
+      settings.registration_fee,
+    );
+    const response: AdmissionSettingsResponse = {
+      ...settings,
+      doku_estimates: dokuEstimates,
+    };
+    return response;
   } catch (error) {
     console.error(
       "lib/actions/admissionSettings.getAdmissionSettings failed:",

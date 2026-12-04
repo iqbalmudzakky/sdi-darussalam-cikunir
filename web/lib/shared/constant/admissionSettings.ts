@@ -22,3 +22,5 @@ export const PROGRAM_FEE_FIELDS = [
     july: "unggulan_july_fee",
   },
 ] as const;
+
+export const DOKU_ESTIMATE_DEBOUNCE_MS = 400;

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useToast } from "@/hooks/useToast";
+import { useToast } from "@/hooks/shared/useToast";
 import { saveObservation } from "@/lib/api/registration/registrations";
 import type {
   ObservationView,

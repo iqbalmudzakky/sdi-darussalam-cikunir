@@ -9,7 +9,7 @@ import {
   TextField,
 } from "@/components/sections/RegistrationForm/fields";
 import { Chip } from "@/components/ui/display/chip";
-import type { useDecisionLetterForm } from "@/hooks/useDecisionLetterForm";
+import type { useDecisionLetterForm } from "@/hooks/registration/useDecisionLetterForm";
 import {
   DECISION_BANK_FIELDS,
   DECISION_CHILD_FIELDS,

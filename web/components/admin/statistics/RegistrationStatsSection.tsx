@@ -13,7 +13,7 @@ import {
   SelectItem,
 } from "@/components/ui/form/select";
 import { AdminFormSection } from "@/components/admin/shared/AdminFormSection";
-import { useToast } from "@/hooks/useToast";
+import { useToast } from "@/hooks/shared/useToast";
 import {
   getAcademicYears,
   addAcademicYear,

@@ -5,7 +5,7 @@ import {
   FormSection,
 } from "@/components/sections/RegistrationForm/fields";
 import { RegionSelect } from "@/components/sections/RegistrationForm/RegionSelect";
-import { useRegions } from "@/hooks/useRegions";
+import { useRegions } from "@/hooks/registration/useRegions";
 import {
   GENDER_OPTIONS,
   LIVING_ARRANGEMENT_OPTIONS,

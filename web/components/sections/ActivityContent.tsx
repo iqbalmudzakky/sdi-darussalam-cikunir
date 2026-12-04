@@ -8,7 +8,7 @@ import {
 } from "@/lib/social/youtube";
 import type { ActivityItem } from "@/types/content/Activity";
 import type { AchievementItem } from "@/types/content/Achievement";
-import { useReveal } from "@/hooks/useReveal";
+import { useReveal } from "@/hooks/shared/useReveal";
 import VideoDialog from "@/components/sections/VideoDialog";
 
 type ActivityContentProps = {

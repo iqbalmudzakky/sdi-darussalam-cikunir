@@ -25,7 +25,7 @@ import {
 import { AdminPageHeader } from "@/components/admin/shared/AdminPageHeader";
 import { AdminFormSection } from "@/components/admin/shared/AdminFormSection";
 import { extractYouTubeVideoId } from "@/lib/social/youtube";
-import { useToast } from "@/hooks/useToast";
+import { useToast } from "@/hooks/shared/useToast";
 import type { SchoolProfile } from "@/types/content/SchoolProfile";
 
 const photoButtonVariants = cva([

@@ -10,7 +10,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { Button } from "@/components/ui/form/button";
-import { useDecisionLetterForm } from "@/hooks/useDecisionLetterForm";
+import { useDecisionLetterForm } from "@/hooks/registration/useDecisionLetterForm";
 import type { DecisionLetterView } from "@/types/registration/Registration";
 import {
   ChildSection,

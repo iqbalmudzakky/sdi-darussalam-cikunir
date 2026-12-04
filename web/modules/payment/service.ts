@@ -7,7 +7,7 @@ import * as registrationService from "@/modules/registration/service";
 import { createCheckoutSession } from "./doku";
 import type { SessionUser } from "@/modules/auth/dto";
 import * as authService from "@/modules/auth/service";
-import { getRegistrationFee } from "@/modules/payment-settings/service";
+import * as admissionSettingsService from "@/modules/admission-settings/service";
 import { sendPaymentReceiptEmail } from "@/modules/email/email";
 import { buildAdminUrl } from "@/modules/shared/web/siteUrl";
 import { toStaffName } from "@/modules/shared/format/staffName";
@@ -181,7 +181,7 @@ export async function getPaymentView(
     withDbLogging("payment.findLatestFee", () =>
       repository.findLatestFee(registrationId),
     ),
-    getRegistrationFee(),
+    admissionSettingsService.getRegistrationFee(),
     authService.listAccounts(),
   ]);
   const isPaid = latest?.status === "success";
@@ -223,7 +223,7 @@ export async function markPaid(
     withDbLogging("payment.findLatestFee", () =>
       repository.findLatestFee(registrationId),
     ),
-    getRegistrationFee(),
+    admissionSettingsService.getRegistrationFee(),
   ]);
   const blockReason = findPaymentBlock(actor, registration, latest);
   if (blockReason || !registration) return blockReason ?? "not_found";
@@ -267,7 +267,7 @@ export async function createPaymentLink(
     withDbLogging("payment.findLatestFee", () =>
       repository.findLatestFee(registrationId),
     ),
-    getRegistrationFee(),
+    admissionSettingsService.getRegistrationFee(),
   ]);
   const blockReason = registration?.contact_phone
     ? findPaymentBlock(actor, registration, latest)

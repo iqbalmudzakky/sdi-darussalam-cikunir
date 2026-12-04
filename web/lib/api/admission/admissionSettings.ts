@@ -1,5 +1,6 @@
 import type {
   AdmissionSettingsPayload,
+  DokuEstimates,
   SaveAdmissionSettingsResult,
 } from "@/types/admission/AdmissionSettings";
 
@@ -17,4 +18,12 @@ export async function saveAdmissionSettings(
     ? { ok: true, settings: data }
     : { ok: false, error: data.error ?? "Gagal menyimpan Pengaturan PMB." };
   return result;
+}
+
+export async function getDokuEstimates(fee: number): Promise<DokuEstimates> {
+  const res = await fetch(`/api/payment-settings?fee=${fee}`);
+  if (!res.ok) {
+    throw new Error(`Failed to load DOKU estimates (${res.status})`);
+  }
+  return res.json();
 }

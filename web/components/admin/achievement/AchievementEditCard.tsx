@@ -12,7 +12,7 @@ import {
   DialogFooter,
 } from "@/components/ui/overlay/dialog";
 import { AchievementFormDialog } from "./AchievementFormDialog";
-import { useToast } from "@/hooks/useToast";
+import { useToast } from "@/hooks/shared/useToast";
 import type { AchievementItem } from "@/types/content/Achievement";
 
 type AchievementEditCardProps = {

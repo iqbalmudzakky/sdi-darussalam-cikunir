@@ -6,8 +6,8 @@ import { cva } from "class-variance-authority";
 import { Check, FileText, Loader2, MessageCircle, SearchX } from "lucide-react";
 import { AdminEmptyState } from "@/components/admin/shared/AdminEmptyState";
 import { Button } from "@/components/ui/form/button";
-import { useSendLink } from "@/hooks/useSendLink";
-import { useToast } from "@/hooks/useToast";
+import { useSendLink } from "@/hooks/registration/useSendLink";
+import { useToast } from "@/hooks/shared/useToast";
 import {
   deleteRegistration,
   getRegistration,

@@ -623,7 +623,7 @@ istilah untuk Next.js + TypeScript:
 | `registration-biodata`                           | `ppdb_registration_parents`, `ppdb_registration_details`, `ppdb_registration_achievements` |
 | `registration-link`                              | `registration_links` — juga alur form lengkap (kirim link, buka, simpan)                   |
 | `payment`                                        | `registration_payments`, `doku_notification_events`                                        |
-| `payment-settings`                               | `payment_settings`                                                                         |
+| `payment-settings` (dihapus, K45)                | — (`payment_settings` tidak dipakai sejak K45, dibuang di PR 6)                            |
 | `registration-stats`                             | `registration_stats`                                                                       |
 | `school-profile`                                 | `school_profiles`                                                                          |
 | `analytics`                                      | `site_visits`                                                                              |
@@ -1150,6 +1150,7 @@ diketik dua kali, tapi tetap bisa diubah.
 | K42 | Batas bayar uang masuk = **7 hari setelah tanggal Surat Keterangan Diterima** (bisa diubah di surat). Surat pernyataan menulis "7 hari setelah dinyatakan diterima" (2 Des 2026)                                                                                                                |
 | K43 | Panitia masuk PMB pakai **akun SSO** (email atau username), satu akun untuk SSO, LMS, PMB. Peran PMB tetap diatur di halaman Akun; akun ditambah dengan memilih dari daftar guru & staf SSO, tanpa mengetik. Login password, undangan email, dan reset password PMB dihapus (F20, 2–3 Des 2026) |
 | K44 | Aplikasi HP menampilkan **angka ringkas pendaftar** (tanpa nama anak) per tahun pelajaran berjalan s.d. 2 tahun lagi, untuk pemilik akun PMB aktif. PMB menyediakan satu endpoint baca yang dicek dengan token SSO aplikasi (F21, 3 Des 2026)                                                   |
+| K45 | Pengaturan PMB dibagi tab Pendaftaran / Biaya / Surat. Biaya & jadwal pendaftaran pindah dari Pembayaran (menu dihapus) ke `admission_settings`, migrasi `20261206`; Wakepsek ikut bisa mengubah. Jadwal: **Rentang tanggal** atau **Selalu buka**, tanggal lama tetap tersimpan (4 Des 2026)   |
 
 #### 11.2.1 Hasil observasi bukan penentu otomatis
 
@@ -1225,14 +1226,15 @@ Tiga penanda lain tampil sebagai chip ikon, terpisah dari status:
 - Guru yang menguji boleh memutuskan hasil dan membuat surat. Yang tidak boleh untuk guru (dan
   TU): menandai lunas biaya pendaftaran — itu hanya kepsek atau wakepsek.
 
-- Wakepsek adalah panitia utama PMB, jadi ia perlu tahu siapa saja yang punya akun dan berapa
-  biaya pendaftarannya. Ia membuka Akun dan Pembayaran dengan chip **Read Only**; perubahan
-  diminta langsung ke Kepsek, tanpa fitur persetujuan di sistem (`view_accounts`,
-  `view_admission_settings`, ditambahkan 17 Nov 2026).
-- Perkiraan potongan DOKU dihitung di service `payment-settings` dan dikirim di respons
-  `GET /api/payment-settings` (`doku_estimates`), bukan di halaman. Saat Kepsek mengetik
-  nominal baru, form memanggil route yang sama dengan `?fee=` (jeda 400 ms) supaya perkiraan
-  terlihat sebelum Simpan.
+- Wakepsek adalah panitia utama PMB, jadi ia perlu tahu siapa saja yang punya akun. Ia membuka
+  Akun dengan chip **Read Only**; perubahan diminta langsung ke Kepsek, tanpa fitur persetujuan
+  di sistem (`view_accounts`, ditambahkan 17 Nov 2026). Sejak K45 (4 Des 2026) biaya pendaftaran
+  ada di Pengaturan PMB, jadi Wakepsek ikut bisa mengubahnya; izin `view_admission_settings` dan
+  `manage_admission_settings` dihapus.
+- Perkiraan potongan DOKU dihitung di service `admission-settings` (`getDokuEstimates`) dan ikut
+  dikirim bersama Pengaturan PMB (`doku_estimates`), bukan di halaman. Saat nominal diketik,
+  halaman memanggil route lama `GET /api/payment-settings?fee=` (jeda 400 ms) yang kini hanya
+  mengembalikan perkiraan.
 - Peran Admin hanya bisa diberikan, diubah, atau dihapus oleh akun Admin
   (`manage_developer_accounts`). Kepsek hanya melihat 4 pilihan peran.
 - Peran dan status akun sendiri tidak bisa diubah. Kepsek atau Admin aktif yang terakhir tidak
@@ -1300,7 +1302,7 @@ pendaftar sudah ada lebih dulu. Kolom baru `recorded_by` (akun yang menandai lun
 | `admission_tests`    | `admission-test`     | Jadwal tes, pewawancara anak & ortu, pengingat terkirim, tanggal + catatan tes manual (pindahan) |
 | `observations`       | `observation`        | Tanggal, observer, catatan awal, rekomendasi                                                     |
 | `observation_scores` | `observation`        | 56 baris: nomor indikator, skor 1–4, catatan                                                     |
-| `admission_settings` | `admission-settings` | Satu baris: nominal per program, diskon, rekening, penanda tangan, CP PMB, CP Bag. Keuangan      |
+| `admission_settings` | `admission-settings` | Satu baris: biaya & jadwal pendaftaran, nominal program, diskon, rekening, penanda tangan, CP    |
 | `admission_letters`  | `admission-letter`   | Satu baris per pendaftar per jenis (`statement`, `decision`): salinan isi surat (jsonb)          |
 
 - **Daftar 56 indikator dan 9 dimensi disimpan di kode** (`modules/shared/constant`), bukan di
@@ -1480,7 +1482,7 @@ hitungan. Penyaringan data iseng cukup di Statistik admin (F19).
 - Halaman baru: nominal per program (uang awal tahun, iuran Juli), diskon lulusan TK Darussalam /
   TK lain, rekening, nama penanda tangan, daftar CP. Batas pembayaran dihapus 2 Des 2026 (K42); kolom
   `payment_deadline` tidak dipakai lagi dan dibuang di PR 6.
-- Biaya pendaftaran tetap di halaman Pembayaran yang sekarang.
+- Biaya dan jadwal pendaftaran pindah ke sini (K45, 4 Des 2026); halaman Pembayaran dihapus.
 - Dikode 25 Nov 2026: tabel `admission_settings` (domain `admission-settings`), izin `manage_pmb_settings`
   (kepsek, wakepsek, admin), simpan lewat `PUT /api/admission-settings`. **CP PMB pindah** dari WhatsApp
   Profil Sekolah ke sini dan dipakai semua WA pendaftaran (form pendek, info usia, data ganda, link
@@ -1693,6 +1695,7 @@ di PR 6, setelah semua akun production tersambung ke SSO.
 | 6   | Statistik + buang nilai lama dari `CHECK`        | F19, 11.7          |
 | 7   | Login SSO & akun dari daftar guru (sebelum PR 6) | F20                |
 | 8   | Ringkasan pendaftar untuk aplikasi HP            | F21                |
+| 9   | Pengaturan PMB bertab, biaya & jadwal pindah     | K45                |
 
 **Urutan sisa pekerjaan (24 Nov 2026, F7–F11 dan K24/K34/K36 sudah lolos uji staging):**
 

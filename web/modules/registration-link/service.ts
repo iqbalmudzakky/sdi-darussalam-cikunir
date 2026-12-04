@@ -2,7 +2,6 @@ import * as repository from "./repository";
 import { withTransaction } from "@/modules/db/postgres";
 import type { TestDayResponse } from "@/modules/admission-test/dto";
 import * as admissionTestService from "@/modules/admission-test/service";
-import { getRegistrationFee } from "@/modules/payment-settings/service";
 import * as registrationBiodataService from "@/modules/registration-biodata/service";
 import type { UpdateRegistrationFormInput } from "@/modules/registration/entity";
 import * as registrationService from "@/modules/registration/service";
@@ -186,7 +185,7 @@ export async function submitFullForm(
 
     const [registration, registrationFee] = await Promise.all([
       registrationService.findFormById(registrationId),
-      getRegistrationFee(),
+      admissionSettingsService.getRegistrationFee(),
     ]);
     const result: SubmitFullFormResult = {
       ok: true,

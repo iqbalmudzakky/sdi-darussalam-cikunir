@@ -11,8 +11,6 @@ export type AdminRole = (typeof ADMIN_ROLES)[number];
 export type Permission =
   | "view_accounts"
   | "manage_accounts"
-  | "view_admission_settings"
-  | "manage_admission_settings"
   | "manage_developer_accounts"
   | "assign_interviewers"
   | "manage_payments"
@@ -36,8 +34,6 @@ export const ROLE_PERMISSIONS: Record<AdminRole, readonly Permission[]> = {
     "view_accounts",
     "manage_accounts",
     "assign_leader_roles",
-    "view_admission_settings",
-    "manage_admission_settings",
     "assign_interviewers",
     "manage_payments",
     "cancel_payments",
@@ -49,7 +45,6 @@ export const ROLE_PERMISSIONS: Record<AdminRole, readonly Permission[]> = {
   vice_principal: [
     "view_accounts",
     "manage_accounts",
-    "view_admission_settings",
     "assign_interviewers",
     "manage_payments",
     "cancel_payments",
@@ -64,8 +59,6 @@ export const ROLE_PERMISSIONS: Record<AdminRole, readonly Permission[]> = {
     "view_accounts",
     "manage_accounts",
     "assign_leader_roles",
-    "view_admission_settings",
-    "manage_admission_settings",
     "manage_developer_accounts",
     "assign_interviewers",
     "manage_payments",

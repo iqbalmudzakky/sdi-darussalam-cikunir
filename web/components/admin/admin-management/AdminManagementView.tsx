@@ -6,7 +6,7 @@ import { AdminEmptyState } from "@/components/admin/shared/AdminEmptyState";
 import { AdminPageHeader } from "@/components/admin/shared/AdminPageHeader";
 import { ReadOnlyChip } from "@/components/admin/shared/ReadOnlyChip";
 import { Button } from "@/components/ui/form/button";
-import { useToast } from "@/hooks/useToast";
+import { useToast } from "@/hooks/shared/useToast";
 import { AdminEditCard } from "./AdminEditCard";
 import { AddAdminDialog } from "./AddAdminDialog";
 import {

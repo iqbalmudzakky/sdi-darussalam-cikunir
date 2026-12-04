@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { cva } from "class-variance-authority";
 import { Bell, Check, ChevronDown, MessageCircle } from "lucide-react";
-import { useToast } from "@/hooks/useToast";
+import { useToast } from "@/hooks/shared/useToast";
 import { markTestReminded } from "@/lib/api/registration/registrations";
 import type { TestReminderGroup } from "@/types/registration/Registration";
 

@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/overlay/dialog";
 import { RegistrationFlowSteps } from "@/components/sections/RegistrationForm/RegistrationFlowSteps";
 import { ShortRegistrationForm } from "@/components/sections/RegistrationForm/ShortRegistrationForm";
-import { useToast } from "@/hooks/useToast";
+import { useToast } from "@/hooks/shared/useToast";
 import { fetchRegistrationOpen } from "@/lib/api/registration/registrationWindow";
 import { cn } from "@/lib/utils";
 import type {
