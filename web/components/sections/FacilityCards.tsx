@@ -1,7 +1,7 @@
 "use client";
 
 import type { FacilityItem } from "@/types/content/Facility";
-import { useReveal } from "@/hooks/useReveal";
+import { useReveal } from "@/hooks/shared/useReveal";
 
 type FacilityCardsProps = {
   facilities: FacilityItem[];

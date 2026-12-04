@@ -15,7 +15,7 @@ import {
   DialogFooter,
 } from "@/components/ui/overlay/dialog";
 import { EmojiPicker } from "@/components/admin/shared/EmojiPicker";
-import { useToast } from "@/hooks/useToast";
+import { useToast } from "@/hooks/shared/useToast";
 import type { ProgramItem } from "@/types/content/Program";
 
 type ProgramFormValue = Omit<ProgramItem, "id">;

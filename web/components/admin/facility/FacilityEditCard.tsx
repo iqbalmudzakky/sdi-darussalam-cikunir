@@ -12,7 +12,7 @@ import {
   DialogFooter,
 } from "@/components/ui/overlay/dialog";
 import { FacilityFormDialog } from "./FacilityFormDialog";
-import { useToast } from "@/hooks/useToast";
+import { useToast } from "@/hooks/shared/useToast";
 import type { FacilityItem } from "@/types/content/Facility";
 
 type FacilityEditCardProps = {

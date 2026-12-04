@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useReveal } from "@/hooks/useReveal";
+import { useReveal } from "@/hooks/shared/useReveal";
 import { COUNT_UP_ANIMATION_DURATION_MS } from "@/lib/shared/constant/animation";
 
 function easeOutQuart(progress: number): number {

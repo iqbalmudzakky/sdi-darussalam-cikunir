@@ -12,7 +12,7 @@ import {
   DialogFooter,
 } from "@/components/ui/overlay/dialog";
 import { ActivityFormDialog } from "./ActivityFormDialog";
-import { useToast } from "@/hooks/useToast";
+import { useToast } from "@/hooks/shared/useToast";
 import {
   extractYouTubeVideoId,
   getYouTubeThumbnailUrl,

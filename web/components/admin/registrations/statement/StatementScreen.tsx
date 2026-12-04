@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ArrowLeft, Check, Download, Loader2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/form/button";
-import { useStatementForm } from "@/hooks/useStatementForm";
+import { useStatementForm } from "@/hooks/registration/useStatementForm";
 import type { StatementView } from "@/types/registration/Registration";
 import {
   ChildSection,

@@ -1,5 +1,5 @@
 import { formatAmount } from "@/lib/payment";
-import type { DokuEstimate } from "@/types/payment/PaymentSettings";
+import type { DokuEstimate } from "@/types/admission/AdmissionSettings";
 
 type DokuEstimateTableProps = {
   estimates: DokuEstimate[];

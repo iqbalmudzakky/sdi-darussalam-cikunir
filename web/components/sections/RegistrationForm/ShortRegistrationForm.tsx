@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { cva } from "class-variance-authority";
 import { AlertTriangle, Loader2, MessageCircle, Send } from "lucide-react";
-import { useShortRegistrationForm } from "@/hooks/useRegistrations";
+import { useShortRegistrationForm } from "@/hooks/registration/useRegistrations";
 import {
   GENDER_OPTIONS,
   REGISTRATION_PROGRAM_OPTIONS,

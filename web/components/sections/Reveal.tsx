@@ -1,7 +1,7 @@
 "use client";
 
 import type { ElementType, ReactNode } from "react";
-import { useReveal } from "@/hooks/useReveal";
+import { useReveal } from "@/hooks/shared/useReveal";
 import { cn } from "@/lib/utils";
 
 type RevealProps = {

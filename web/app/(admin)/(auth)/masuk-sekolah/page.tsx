@@ -11,7 +11,7 @@ import {
   PasswordInput,
   authInputClassName,
 } from "@/components/admin/auth/AuthCard";
-import { useToast } from "@/hooks/useToast";
+import { useToast } from "@/hooks/shared/useToast";
 import { login } from "@/lib/api/account/auth";
 
 export default function LoginPage() {

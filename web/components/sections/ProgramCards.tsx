@@ -1,7 +1,7 @@
 "use client";
 
 import type { ProgramItem } from "@/types/content/Program";
-import { useReveal } from "@/hooks/useReveal";
+import { useReveal } from "@/hooks/shared/useReveal";
 
 type ProgramCardsProps = {
   programs: ProgramItem[];

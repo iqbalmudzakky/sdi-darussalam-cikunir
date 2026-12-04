@@ -1,1 +1,3 @@
 export const MAX_ADMISSION_FEE = 500_000_000;
+
+export const MAX_REGISTRATION_FEE = 10_000_000;

@@ -12,7 +12,7 @@ import {
   DialogFooter,
 } from "@/components/ui/overlay/dialog";
 import { EventFormDialog } from "./EventFormDialog";
-import { useToast } from "@/hooks/useToast";
+import { useToast } from "@/hooks/shared/useToast";
 import { parseDateOnly, formatDate } from "@/lib/date";
 import type { EventItem } from "@/types/content/Event";
 

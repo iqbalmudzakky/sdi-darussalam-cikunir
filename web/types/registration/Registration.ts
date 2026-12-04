@@ -23,7 +23,7 @@ import type {
   StatementViewResponse,
 } from "@/modules/admission-letter/dto";
 import type { SharedDocumentsResult } from "@/modules/document/dto";
-import type { useFullRegistrationForm } from "@/hooks/useFullRegistrationForm";
+import type { useFullRegistrationForm } from "@/hooks/registration/useFullRegistrationForm";
 import type {
   FullFormLinkResult,
   FullFormRequest,

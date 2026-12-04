@@ -24,7 +24,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/overlay/dialog";
-import { useToast } from "@/hooks/useToast";
+import { useToast } from "@/hooks/shared/useToast";
 import type { EventItem } from "@/types/content/Event";
 
 type EventFormValue = Omit<EventItem, "id" | "slug">;

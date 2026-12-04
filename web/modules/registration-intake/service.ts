@@ -1,9 +1,5 @@
 import type { TransactionSql } from "postgres";
 import { withTransaction } from "@/modules/db/postgres";
-import {
-  getRegistrationFee,
-  isRegistrationOpen,
-} from "@/modules/payment-settings/service";
 import * as registrationStatsService from "@/modules/registration-stats/service";
 import * as registrationService from "@/modules/registration/service";
 import type { CreatePpdbRegistrationRequest } from "@/modules/registration/dto";
@@ -96,7 +92,7 @@ export async function getShortFormOptions(
 ): Promise<ShortFormOptionsResponse> {
   try {
     const [open, academicYears, contactPhone] = await Promise.all([
-      isRegistrationOpen(),
+      admissionSettingsService.isRegistrationOpen(),
       listTargetAcademicYears(),
       admissionSettingsService.getContactPhone(),
     ]);
@@ -166,7 +162,7 @@ export async function createShortRegistration(
       insertShortRegistrationWithin(tx, request, ipAddress, "online"),
     );
     const [registrationFee, contactPhone] = await Promise.all([
-      getRegistrationFee(),
+      admissionSettingsService.getRegistrationFee(),
       admissionSettingsService.getContactPhone(),
     ]);
 
@@ -266,7 +262,7 @@ async function findShortRegistrationBlock(
 ): Promise<ShortRegistrationBlockReason | null> {
   const { request, ipAddress } = input;
 
-  const isOpen = await isRegistrationOpen();
+  const isOpen = await admissionSettingsService.isRegistrationOpen();
   if (!isOpen) return "closed";
 
   const academicYears = await listTargetAcademicYears();

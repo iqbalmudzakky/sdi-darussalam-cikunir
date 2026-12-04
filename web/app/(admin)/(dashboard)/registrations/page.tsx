@@ -14,7 +14,7 @@ import {
 import { AdminEmptyState } from "@/components/admin/shared/AdminEmptyState";
 import { AdminPageHeader } from "@/components/admin/shared/AdminPageHeader";
 import { Button } from "@/components/ui/form/button";
-import { useRegistrationList } from "@/hooks/useRegistrations";
+import { useRegistrationList } from "@/hooks/registration/useRegistrations";
 import { cn } from "@/lib/utils";
 import type { RegistrationListFilters } from "@/types/registration/Registration";
 

@@ -18,7 +18,7 @@ import {
   DialogFooter,
 } from "@/components/ui/overlay/dialog";
 import { EmojiPicker } from "@/components/admin/shared/EmojiPicker";
-import { useToast } from "@/hooks/useToast";
+import { useToast } from "@/hooks/shared/useToast";
 import type { FacilityItem } from "@/types/content/Facility";
 
 const photoButtonVariants = cva([

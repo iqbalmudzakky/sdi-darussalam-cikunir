@@ -4,6 +4,10 @@ export type LetterContact = {
 };
 
 export type AdmissionSettingsRow = {
+  registration_fee: number;
+  registration_opens_on: string | null;
+  registration_closes_on: string | null;
+  registration_always_open: boolean;
   tahfizh_yearly_fee: number;
   tahfizh_july_fee: number;
   unggulan_yearly_fee: number;
@@ -26,4 +30,10 @@ export type SaveAdmissionSettingsInput = Omit<
   "updated_at"
 > & {
   actorId: string;
+};
+
+export type DokuEstimate = {
+  method: string;
+  deduction: number;
+  received: number;
 };

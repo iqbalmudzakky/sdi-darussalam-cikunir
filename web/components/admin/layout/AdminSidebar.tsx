@@ -18,7 +18,6 @@ import {
   ExternalLink,
   Receipt,
   ShieldCheck,
-  Wallet,
   SlidersHorizontal,
   BarChart3,
   PartyPopper,
@@ -32,7 +31,10 @@ import {
 } from "@/lib/adminRoles";
 import { logout } from "@/lib/api/account/auth";
 import { getPendingFollowUpCount } from "@/lib/api/registration/registrations";
-import type { AdminRole, Permission } from "@/modules/shared/constant/account/role";
+import type {
+  AdminRole,
+  Permission,
+} from "@/modules/shared/constant/account/role";
 
 const sidebarNavLinkVariants = cva(
   [
@@ -100,12 +102,6 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: "Administrasi",
     items: [
-      {
-        href: "/payment",
-        label: "Pembayaran",
-        icon: Wallet,
-        permission: "view_admission_settings",
-      },
       {
         href: "/admission-settings",
         label: "Pengaturan PMB",

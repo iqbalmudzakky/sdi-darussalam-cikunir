@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/overlay/popover";
 import { buildWhatsAppLink } from "@/lib/social/whatsapp";
 import { getRevenueSummary, listPayments } from "@/lib/api/payment/payments";
-import { useToast } from "@/hooks/useToast";
+import { useToast } from "@/hooks/shared/useToast";
 import {
   formatDate,
   formatDateTime,
